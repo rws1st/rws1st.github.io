@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Web Port Stack</title>
+<meta name="description" content="How the DawnSpark reading engine is being ported from SwiftUI to the browser: the stack chosen, the alternatives, and how fidelity is verified.">
+<style>
+  :root {
+    --bg: #f7f7f5;
+    --surface: #ffffff;
+    --ink: #1c1f26;
+    --muted: #5f6674;
+    --line: #e2e3e0;
+    --accent: #2b62d9;
+    --accent-soft: #e8eefc;
+    --good: #1c7c4a;
+    --good-soft: #e3f4ea;
+    --warn: #9a5b00;
+    --warn-soft: #fbf0dc;
+    --code-bg: #f0f1ee;
+    --radius: 12px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #15171b;
+      --surface: #1d2025;
+      --ink: #e8e9ec;
+      --muted: #a2a8b3;
+      --line: #30343b;
+      --accent: #7ea4ff;
+      --accent-soft: #1f2a44;
+      --good: #6fd19c;
+      --good-soft: #17301f;
+      --warn: #f0b75c;
+      --warn-soft: #33270f;
+      --code-bg: #262a30;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #15171b;
+    --surface: #1d2025;
+    --ink: #e8e9ec;
+    --muted: #a2a8b3;
+    --line: #30343b;
+    --accent: #7ea4ff;
+    --accent-soft: #1f2a44;
+    --good: #6fd19c;
+    --good-soft: #17301f;
+    --warn: #f0b75c;
+    --warn-soft: #33270f;
+    --code-bg: #262a30;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font: 16px/1.6 ui-sans-serif, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  main { max-width: 880px; margin: 0 auto; padding: 40px 16px 64px; }
+  header p.kicker { color: var(--accent); font-weight: 600; letter-spacing: 0.02em; margin: 0 0 6px; font-size: 14px; text-transform: uppercase; }
+  h1 { font-size: 32px; line-height: 1.2; margin: 0 0 12px; }
+  h2 { font-size: 21px; margin: 44px 0 12px; }
+  h3 { font-size: 17px; margin: 24px 0 8px; }
+  p, li { color: var(--ink); }
+  .lede { color: var(--muted); font-size: 18px; margin: 0; }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 18px 20px;
+    margin: 16px 0;
+  }
+  .decision { border-left: 4px solid var(--accent); }
+  .decision dl { display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; margin: 0; }
+  .decision dt { font-weight: 600; }
+  .decision dd { margin: 0; color: var(--ink); }
+  .table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+  table { border-collapse: collapse; width: 100%; min-width: 640px; font-size: 15px; }
+  th, td { text-align: left; vertical-align: top; padding: 10px 12px; border-bottom: 1px solid var(--line); }
+  th { font-size: 13px; color: var(--muted); font-weight: 600; background: var(--bg); }
+  tr:last-child td { border-bottom: 0; }
+  .tag { display: inline-block; font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 999px; white-space: nowrap; }
+  .tag.pick { background: var(--good-soft); color: var(--good); }
+  .tag.maybe { background: var(--accent-soft); color: var(--accent); }
+  .tag.no { background: var(--warn-soft); color: var(--warn); }
+  code { font: 14px ui-monospace, SFMono-Regular, Menlo, monospace; background: var(--code-bg); padding: 1px 5px; border-radius: 5px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+  .grid .card { margin: 0; }
+  .grid h3 { margin-top: 0; }
+  .note { background: var(--warn-soft); border: 1px solid transparent; border-radius: var(--radius); padding: 14px 16px; }
+  .note strong { color: var(--warn); }
+  ol.steps { padding-left: 20px; }
+  ol.steps li { margin: 6px 0; }
+  .status { color: var(--good); font-weight: 600; }
+  footer { margin-top: 48px; color: var(--muted); font-size: 14px; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <p class="kicker">DawnSpark · web port</p>
+    <h1>Porting the reading engine to the browser</h1>
+    <p class="lede">DawnSpark is an iPad reading app. Children drag a finger under a line of text: each letter lights up and sounds as they pass it slowly, and a quick swipe reads the whole word. This page records the stack chosen for the open-source web version, the alternatives, and how we make sure it feels the same.</p>
+  </header>
+
+  <section class="card decision" aria-label="Decision">
+    <dl>
+      <dt>Engine</dt><dd>Plain TypeScript with no framework and no DOM. It is a line-by-line port of the Swift view model.</dd>
+      <dt>Rendering</dt><dd>DOM elements positioned from computed layout, with CSS transforms for motion and inline SVG for the baseline, dots, triangles and arrow.</dd>
+      <dt>Motion</dt><dd>A small closed-form spring solver that uses SwiftUI's own formula, running on one <code>requestAnimationFrame</code> loop.</dd>
+      <dt>Input</dt><dd>Pointer Events with <code>touch-action: none</code>, pointer capture, and one pointer per line.</dd>
+      <dt>Tooling</dt><dd>Vite, pnpm workspaces, Vitest, and Tweakpane for the live tuning panel.</dd>
+      <dt>Distribution</dt><dd><code>@dawnspark/core</code> (no DOM) and <code>@dawnspark/dom</code> (renderer); a Web Component wrapper later.</dd>
+    </dl>
+  </section>
+
+  <h2>Why this matters</h2>
+  <p>The value of the app is in how it feels: when a letter lights up, how the highlight springs, and when the sound starts. The web version has to reproduce that exactly. So the stack is chosen for three things: <strong>visual fidelity</strong>, <strong>accurate touch and mouse input</strong>, and <strong>tight sync between motion and sound</strong>. It also has to be code others can reuse.</p>
+
+  <h2>Rendering options</h2>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Option</th><th>Visual fidelity</th><th>Performance</th><th>Reuse</th><th>Verdict</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>DOM + CSS transforms, SVG shapes</strong></td>
+          <td>The browser draws the real font. Vertical metrics are pinned with <code>@font-face</code> overrides so glyphs sit where SwiftUI puts them.</td>
+          <td>Only transforms, colors and opacity change per frame. A line has 10–40 letters.</td>
+          <td>Easy to theme with CSS, inspectable in DevTools, readable by screen readers.</td>
+          <td><span class="tag pick">Chosen</span></td>
+        </tr>
+        <tr>
+          <td>All SVG in a viewBox of iPad points</td>
+          <td>Scales cleanly, with coordinates 1:1 with the iPad.</td>
+          <td>SVG filters (the glow blur) are slow, especially in Safari.</td>
+          <td>Good</td>
+          <td><span class="tag maybe">Close second</span></td>
+        </tr>
+        <tr>
+          <td>Canvas 2D</td>
+          <td>Pixel-identical everywhere, but you draw everything yourself.</td>
+          <td>Lowest possible latency with a <code>desynchronized</code> canvas.</td>
+          <td>Harder to extend; invisible to accessibility tools.</td>
+          <td><span class="tag maybe">Fallback</span></td>
+        </tr>
+        <tr>
+          <td>WebGL (PixiJS)</td>
+          <td>Text rendering quality is worse.</td>
+          <td>More than this needs.</td>
+          <td>Heavy dependency.</td>
+          <td><span class="tag no">No</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Hit-testing uses the ported Swift math on the computed letter positions, never the browser's <code>elementFromPoint</code>. The touch behavior therefore doesn't depend on how the DOM happens to lay out.</p>
+
+  <h2>Motion</h2>
+  <div class="grid">
+    <div class="card">
+      <h3>CSS transitions / Web Animations</h3>
+      <p>When SwiftUI interrupts a spring, it keeps the current velocity. These APIs throw the velocity away, so fast highlight changes would look different. They're fine for simple fades.</p>
+    </div>
+    <div class="card">
+      <h3>Motion library</h3>
+      <p>Good spring physics, but its parameters map differently from SwiftUI's, and it adds a dependency.</p>
+    </div>
+    <div class="card">
+      <h3>Own solver <span class="tag pick">Chosen</span></h3>
+      <p>Stiffness (2π/response)², damping 4π·ζ/response, solved in closed form, so it's exact at 60 or 120 Hz. Velocity carries over on interruption. Under 200 lines, with tests.</p>
+    </div>
+  </div>
+
+  <h2>Other considerations</h2>
+  <div class="grid">
+    <div class="card"><h3>Units</h3><p>The page is laid out in iPad points and scaled to the window. Pointer positions are converted back to points, so every threshold keeps its Swift value.</p></div>
+    <div class="card"><h3>Frame rate</h3><p>ProMotion iPads deliver touches at 120 Hz; most monitors run at 60 Hz. A 10 ms floor in the Swift velocity code means the same finger speed reads about 20% faster at 60 Hz. The threshold is tunable per device class.</p></div>
+    <div class="card"><h3>Timers</h3><p>Every delay goes through an injectable scheduler. That gives exact tests now and lets the audio clock drive timing in Part 2.</p></div>
+    <div class="card"><h3>Audio seam</h3><p>An <code>AudioPort</code> interface matches exactly what the reading line calls. Part 1 logs the calls (and can beep); Part 2 plugs in Web Audio.</p></div>
+    <div class="card"><h3>Browser gestures</h3><p>Pinch and double-tap zoom, pull-to-refresh, text selection, the long-press callout and the context menu are all suppressed on the reading surface.</p></div>
+    <div class="card"><h3>Open source</h3><p>Code is kept apart from content (stories, voice, font), so each can have its own license and others can use the engine with their own stories. The phonics rules are English-specific and swappable.</p></div>
+  </div>
+
+  <h2>How fidelity is verified</h2>
+  <ol class="steps">
+    <li><strong>Golden tests for the phonics rules.</strong> The iOS app's own <code>LetterMapping.swift</code> is compiled and run over every story and about 300 rule words. The TypeScript output must match exactly: 3,072 tests pass.</li>
+    <li><strong>Gesture replay.</strong> A small logger records a drag on the iPad: touch samples, highlights, words and sound calls. The harness replays the same samples through the TypeScript engine and lists every difference.</li>
+    <li><strong>Screenshot overlay.</strong> An iPad screenshot placed over the web stage at matching scale.</li>
+    <li><strong>Live tuning.</strong> Every constant is on a slider, and a timeline shows velocity against thresholds, events, and input-to-frame and input-to-sound latency.</li>
+  </ol>
+
+  <p class="note"><strong>Found along the way:</strong> the iPad app crashes on words ending in a lone “g” (“dog”, “big”), because of an off-by-one in <code>isSilentLetter</code>. No current story hits it. The web port answers “not silent” instead of crashing.</p>
+
+  <h2>Plan</h2>
+  <ol class="steps">
+    <li><span class="status">Done:</span> Step 1. TextLine, phonics mapping, letter tracking, page models and settings, running in Chrome with the tuning harness.</li>
+    <li><span class="status">Done:</span> Part 2, audio. Web Audio A/B players with the iPad's crossfade rules, equal-power fades and per-sound volumes, scheduled on the audio clock. The original recordings play as lossless FLAC.</li>
+    <li>Step 3: pages and story list. Images, star button, paging, the story library, then an offline PWA.</li>
+    <li>Later: the turtle and bunny demo modes, a Web Component wrapper, npm packages, licenses, and a clean public repository.</li>
+  </ol>
+
+  <footer>DawnSpark web port · September 2026 · Details: <code>docs/behavior-spec.md</code>, <code>docs/step-1-results.md</code></footer>
+</main>
+</body>
+</html>

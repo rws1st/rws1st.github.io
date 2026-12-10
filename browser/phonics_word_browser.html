@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Phonics Word Browser</title>
+<style>
+  :root {
+    --ink: #1f2430;
+    --muted: #6b7280;
+    --line: #e3e5ea;
+    --bg: #f7f7f5;
+    --card: #ffffff;
+    --accent: #2f5fd0;
+    --accent-wash: #e9effc;
+    --fs: 26px;            /* word size, set by the text-size control */
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font: 15px/1.45 -apple-system, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  }
+  button, input, select { font: inherit; color: inherit; }
+  header { max-width: 1400px; margin: 0 auto; padding: 28px 28px 8px; }
+  h1 { margin: 0 0 6px; font-size: 26px; letter-spacing: -0.01em; }
+  .intro { max-width: 860px; margin: 0 0 6px; }
+  .credit { color: var(--muted); font-size: 13px; margin: 0; max-width: 860px; }
+  .credit b { color: var(--ink); }
+  .credit a { color: var(--accent); }
+
+  .bar {
+    position: sticky; top: 0; z-index: 10; background: rgba(247,247,245,0.96);
+    border-bottom: 1px solid var(--line); backdrop-filter: blur(4px);
+  }
+  .bar-inner {
+    max-width: 1400px; margin: 0 auto; padding: 10px 28px;
+    display: flex; align-items: center; gap: 18px; flex-wrap: wrap;
+  }
+  .spacer { flex: 1; }
+  .seg { display: inline-flex; border: 1px solid #cfd3da; border-radius: 8px; overflow: hidden; background: #fff; }
+  .seg button { border: 0; background: #fff; padding: 6px 12px; cursor: pointer; }
+  .seg button + button { border-left: 1px solid #cfd3da; }
+  .seg button.on { background: var(--ink); color: #fff; }
+  .seg button:not(.on):hover { background: #f0f2f5; }
+  .sizes button { line-height: 1; padding: 6px 10px; }
+  .ctl { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; color: var(--muted); }
+  .link { border: 0; background: none; padding: 0; color: var(--accent); cursor: pointer; font-size: 13px; }
+  .link:hover { text-decoration: underline; }
+  .opt { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; cursor: pointer; white-space: nowrap; }
+
+  main {
+    max-width: 1400px; margin: 0 auto; padding: 16px 28px 40px;
+    display: grid; grid-template-columns: minmax(0, 1fr) 480px; gap: 24px; align-items: start;
+  }
+  @media (max-width: 1050px) {
+    main { grid-template-columns: minmax(0, 1fr); }
+    .side { position: static !important; max-height: none !important; order: -1; }
+  }
+  section.panel { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px; margin-bottom: 20px; }
+  h2 { font-size: 16px; margin: 0 0 4px; }
+  h3 { font-size: 14px; color: var(--muted); margin: 20px 0 8px; font-weight: 600; }
+  h3:first-child { margin-top: 0; }
+  .hint { color: var(--muted); font-size: 13px; margin: 0 0 12px; }
+  .count { color: var(--muted); font-weight: 400; }
+  .empty { color: var(--muted); font-size: 14px; }
+  .hidden { display: none !important; }
+  .side { position: sticky; top: 64px; max-height: calc(100vh - 80px); overflow: auto; }
+  .ipa { font-family: "Lucida Grande", "Segoe UI", "Helvetica Neue", Arial, sans-serif; }
+
+  /* ---------- a word: chip with spelling over smaller IPA ---------- */
+  .word {
+    position: relative; display: inline-flex; align-items: stretch; gap: 0.05em;
+    padding: 0.22em 0.5em 0.2em;
+    border: 1px solid #e2e5ec; background: #fafaf8; border-radius: 10px;
+    cursor: pointer; text-align: center; font-size: var(--fs);
+    transition: background .1s, border-color .1s, box-shadow .1s;
+  }
+  .word.has-mk { padding-right: 0.72em; }
+  .word.small {
+    font-size: clamp(17px, calc(var(--fs) * 0.76), 25px);
+    padding: 0.18em 0.44em 0.16em; border-radius: 8px;
+  }
+  .word.small.has-mk { padding-right: 0.68em; }
+  .word:hover { background: #f1f4fa; border-color: #c5d1ec; }
+  .word.sel {
+    background: var(--accent-wash); border-color: var(--accent);
+    box-shadow: 0 0 0 1px rgba(47,95,208,0.18);
+  }
+  .cell { display: flex; flex-direction: column; align-items: center; }
+  .cg { font-weight: 600; line-height: 1.18; white-space: nowrap; padding: 0 0.03em; }
+  .cp {
+    font-size: max(12px, 0.58em); font-weight: 400; line-height: 1.2;
+    color: #68707d; white-space: nowrap; margin-top: 2px;
+  }
+  .ortho .cell.silent .cg .t, .ortho .q { font-size: 0.7em; opacity: 0.72; }
+  .ortho .cell.silent .cg .t { font-weight: 400; }
+  .cell.irr .cg, .cell.irr .cp { color: var(--accent); }
+  .cell.irr .cg { border-bottom: 2px dotted var(--accent); }
+  .word .mk {
+    position: absolute; top: 3px; right: 5px;
+    font-size: 11px; font-weight: 600; line-height: 1; color: #8c93a0;
+  }
+  .words { display: flex; flex-wrap: wrap; gap: 0.36em 0.42em; align-items: flex-start; font-size: var(--fs); }
+  .side .words { gap: 6px 7px; }
+  .words > .empty { font-size: 14px; }
+
+  /* A-Z grouping & jump strip for long word lists */
+  .alpha-bar {
+    display: flex; flex-wrap: wrap; gap: 3px; margin: 0 0 12px; padding-bottom: 10px;
+    border-bottom: 1px solid var(--line);
+  }
+  .alpha-bar a {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-width: 26px; height: 26px; padding: 0 5px; border-radius: 6px;
+    font-size: 12px; font-weight: 600; color: var(--muted); text-decoration: none;
+    background: #f3f4f6;
+  }
+  .alpha-bar a:hover { background: var(--accent-wash); color: var(--accent); }
+  .alpha-group {
+    margin-top: 16px; content-visibility: auto; contain-intrinsic-size: 1px 180px;
+  }
+  .alpha-group:first-child { margin-top: 0; }
+  .alpha-hd {
+    display: flex; align-items: baseline; gap: 6px; margin: 0 0 8px; padding-bottom: 4px;
+    border-bottom: 1px solid #eef0f3; font-size: 13px; font-weight: 700;
+    color: var(--muted); letter-spacing: 0.04em; scroll-margin-top: 72px;
+  }
+
+  /* the word in the word card: bigger, clamped for 40px mode, each column is a button */
+  .word.big {
+    font-size: clamp(30px, calc(var(--fs) * 1.35), 48px); gap: 0.08em; cursor: default;
+    padding: 0; border: 0; background: none; box-shadow: none; flex-wrap: wrap;
+  }
+  .word.big:hover { background: none; border-color: transparent; }
+  .word.big .cell { border: 0; background: none; padding: 3px 5px; border-radius: 8px; font-size: inherit; }
+  .word.big button.cell { cursor: pointer; }
+  .word.big button.cell:hover { background: var(--accent-wash); }
+  .word.big .cg { border-bottom: 2px solid #e4e7ec; padding: 0 0.06em 1px; }
+  .word.big .cell.irr .cg { border-bottom: 2px dotted var(--accent); }
+  .word.big .cp { font-size: 0.54em; margin-top: 3px; }
+
+  /* ---------- Words tab ---------- */
+  .filters { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; margin-bottom: 8px; }
+  .filters input[type=search] {
+    width: 200px; padding: 6px 10px; border: 1px solid #cfd3da; border-radius: 8px; background: #fff;
+  }
+  .filters select { padding: 5px 8px; border: 1px solid #cfd3da; border-radius: 8px; background: #fff; max-width: 220px; }
+  .filters label.f { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); }
+  .legend { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 12px; color: var(--muted); margin-top: 14px; }
+
+  /* ---------- tiles (Sounds and Spellings), as in the Explorer ---------- */
+  .tiles { display: flex; flex-wrap: wrap; gap: 8px; }
+  .tile {
+    position: relative; width: 104px; min-height: 104px; padding: 16px 6px 8px;
+    background: #fff; border: 2px solid #d5d8de; border-radius: 10px;
+    text-align: center; cursor: pointer; transition: background .12s, box-shadow .12s;
+  }
+  .tile:hover { box-shadow: 0 2px 8px rgba(0,0,0,.08); }
+  .tile .g { font-size: 30px; font-weight: 700; line-height: 1.1; }
+  .tile .p { font-size: 13px; color: var(--muted); margin-top: 2px; }
+  .tile .ex { font-size: 14px; margin-top: 3px; color: #4b5563; }
+  .tile .ex b { font-weight: 800; }
+  .tile .pill {
+    position: absolute; top: 4px; right: 5px; height: 18px; padding: 0 6px;
+    border: 1px solid #cfd3da; border-radius: 9px; background: #fff;
+    font-size: 11px; font-weight: 600; line-height: 16px; color: var(--muted);
+  }
+
+  /* ---------- detail panel ---------- */
+  .d-title { font-size: 34px; font-weight: 700; line-height: 1.15; margin: 0 0 2px; }
+  .d-sub { color: var(--muted); margin: 0 0 12px; font-size: 14px; }
+  .facts { margin: 14px 0; padding: 0; list-style: none; font-size: 14px; }
+  .facts li { padding: 7px 0; border-top: 1px solid var(--line); }
+  .facts li:first-child { border-top: 0; }
+  .row { border-top: 1px solid var(--line); padding: 12px 0; }
+  .row:first-of-type { border-top: 0; }
+  .row-head { display: flex; align-items: baseline; gap: 10px; margin-bottom: 6px; }
+  .row-head .main button { all: unset; cursor: pointer; font-size: 24px; font-weight: 700; }
+  .row-head .main button:hover { text-decoration: underline; }
+  .row-head .n { color: var(--muted); font-size: 13px; margin-left: auto; }
+  .meter { height: 6px; border-radius: 3px; background: #eef0f3; margin: 0 0 8px; }
+  .meter span { display: block; height: 100%; border-radius: 3px; }
+  .tag { display: inline-block; font-size: 12px; padding: 1px 8px; border-radius: 10px; background: #f0f2f5; color: var(--muted); margin-right: 4px; }
+  .tag.irr { background: var(--accent-wash); color: var(--accent); }
+</style>
+  <style>.portfolio-back{display:inline-block;margin:0 0 10px;font-size:13px;font-weight:500;color:#526072;text-decoration:none;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif}.portfolio-back:hover{color:#165dba;text-decoration:underline;text-underline-offset:3px}</style>
+</head>
+<body class="ortho">
+<header>
+      <a class="portfolio-back" href="../index.html">&larr; Portfolio</a>
+  <h1>Phonics Word Browser</h1>
+  <p class="intro">
+    Every word in the DawnSpark word list, broken into its <b>graphemes</b> (the letters a child sees) and the
+    <b>phonemes</b> (sounds) they make. English spelling is many-to-many: one sound can be spelled several ways,
+    and one spelling can make several sounds.
+  </p>
+  <p class="credit" id="meta"></p>
+</header>
+
+<div class="bar">
+  <div class="bar-inner">
+    <div class="seg tabs hidden" role="tablist">
+      <button data-tab="words" class="on">Words</button>
+      <button data-tab="sounds">Sounds</button>
+      <button data-tab="spellings">Spellings</button>
+    </div>
+    <div class="spacer hidden" id="bar-spacer"></div>
+    <span class="ctl">Text size
+      <span class="seg sizes" id="sizes">
+        <button data-fs="20" style="font-size:12px">A</button>
+        <button data-fs="26" style="font-size:15px">A</button>
+        <button data-fs="32" style="font-size:18px">A</button>
+        <button data-fs="40" style="font-size:21px">A</button>
+      </span>
+    </span>
+    <label class="opt" title="Direct Instruction orthography: macrons on long vowels and small silent letters, as printed in Teach Your Child to Read in 100 Easy Lessons">
+      <input type="checkbox" id="ortho" checked> DI orthography
+    </label>
+  </div>
+</div>
+
+<main>
+  <div>
+    <!-- Words -->
+    <div id="tab-words">
+      <section class="panel">
+        <div class="filters">
+          <div class="seg" id="f-irr">
+            <button data-v="all" class="on">All words</button>
+            <button data-v="regular">Regular</button>
+            <button data-v="irregular">Irregular</button>
+          </div>
+        </div>
+        <h2 id="w-count" style="margin-bottom:10px"></h2>
+        <div class="alpha-bar hidden" id="w-alpha"></div>
+        <div id="w-list"></div>
+        <div class="legend">
+          <span>Letters on top, sounds (IPA) below</span>
+          <span><span class="ipa">Ø</span> silent letter</span>
+          <span><span style="color:var(--accent);text-decoration:underline dotted">ai</span> irregular part: no regular word uses it</span>
+          <span><span style="color:#9aa0aa">†</span> irregular word</span>
+          <span><span style="color:#9aa0aa">*</span> homograph: another reading exists</span>
+        </div>
+      </section>
+    </div>
+
+    <!-- Sounds -->
+    <div id="tab-sounds" class="hidden">
+      <section class="panel">
+        <h2>Sounds</h2>
+        <p class="hint">One sound, many spellings. Pick a sound to see every way the word list spells it.</p>
+        <div id="sound-grid"></div>
+      </section>
+    </div>
+
+    <!-- Spellings -->
+    <div id="tab-spellings" class="hidden">
+      <section class="panel">
+        <h2>Spellings</h2>
+        <p class="hint">One spelling, many sounds. Pick a spelling to see every sound it makes.
+          The number in the corner counts its sounds.</p>
+        <div id="spell-grid"></div>
+      </section>
+    </div>
+  </div>
+
+  <aside class="side">
+    <section class="panel" id="detail"></section>
+  </aside>
+</main>
+
+<script>
+const DATA = {"links":[{"g":"s","p":"s","n":470,"reg":true},{"g":"a","p":"æ","n":306,"reg":true},{"g":"m","p":"m","n":308,"reg":true},{"g":"t","p":"t","n":632,"reg":true},{"g":"o","p":"ɑ","n":170,"reg":true},{"g":"r","p":"r","n":368,"reg":true},{"g":"l","p":"l","n":418,"reg":true},{"g":"sh","p":"ʃ","n":86,"reg":true},{"g":"i","p":"aɪ","n":119,"reg":true,"mac":[0]},{"g":"k","p":"k","n":145,"reg":true},{"g":"e","p":"Ø","n":442,"reg":true},{"g":"b","p":"b","n":264,"reg":true},{"g":"nn","p":"n","n":11,"reg":true},{"g":"e","p":"ɛ","n":256,"reg":true},{"g":"n","p":"n","n":490,"reg":true},{"g":"p","p":"p","n":361,"reg":true},{"g":"ee","p":"i","n":71,"reg":true,"mac":[0,1]},{"g":"j","p":"dʒ","n":47,"reg":true},{"g":"ay","p":"eɪ","n":32,"reg":true,"mac":[0]},{"g":"i","p":"ɪ","n":413,"reg":true},{"g":"ll","p":"l","n":68,"reg":true},{"g":"d","p":"d","n":356,"reg":true},{"g":"e","p":"i","n":37,"reg":true,"mac":[0]},{"g":"v","p":"v","n":102,"reg":true},{"g":"i","p":"i","n":25,"reg":true},{"g":"a","p":"ə","n":82,"reg":true},{"g":"o","p":"oʊ","n":117,"reg":true,"mac":[0]},{"g":"x","p":"ks","n":27,"reg":true},{"g":"z","p":"z","n":16,"reg":true},{"g":"y","p":"aɪ","n":20,"reg":true,"mac":[0]},{"g":"h","p":"Ø","n":3,"reg":true},{"g":"y","p":"i","n":116,"reg":true},{"g":"f","p":"f","n":189,"reg":true},{"g":"ss","p":"s","n":35,"reg":true},{"g":"c","p":"k","n":246,"reg":true},{"g":"a","p":"ɑ","n":9,"reg":true},{"g":"u","p":"u","n":27,"reg":true},{"g":"h","p":"h","n":121,"reg":true},{"g":"rr","p":"r","n":14,"reg":true},{"g":"g","p":"g","n":174,"reg":true},{"g":"a","p":"eɪ","n":142,"reg":true,"mac":[0]},{"g":"c","p":"s","n":57,"reg":true},{"g":"ch","p":"k","n":11,"reg":true},{"g":"er","p":"ər","n":96,"reg":true},{"g":"o","p":"ə","n":61,"reg":true},{"g":"w","p":"w","n":103,"reg":true},{"g":"ow","p":"oʊ","n":33,"reg":true,"mac":[0]},{"g":"ar","p":"ɑr","n":61,"reg":true},{"g":"e","p":"ə","n":54,"reg":true},{"g":"tt","p":"t","n":31,"reg":true},{"g":"ph","p":"f","n":12,"reg":true},{"g":"ai","p":"eɪ","n":36,"reg":true,"mac":[0],"small":[1]},{"g":"s","p":"z","n":114,"reg":true},{"g":"on","p":"ən","n":23,"reg":true},{"g":"ey","p":"i","n":9,"reg":true,"mac":[0]},{"g":"en","p":"ən","n":12,"reg":true},{"g":"mm","p":"m","n":8,"reg":true},{"g":"ck","p":"k","n":76,"reg":true},{"g":"ea","p":"i","n":52,"reg":true,"mac":[0],"small":[1]},{"g":"au","p":"ɔ","n":8,"reg":true},{"g":"th","p":"θ","n":58,"reg":true},{"g":"ch","p":"tʃ","n":71,"reg":true},{"g":"ew","p":"u","n":9,"reg":true},{"g":"ar","p":"ɛr","n":5,"reg":false},{"g":"ir","p":"ɝ","n":16,"reg":true},{"g":"oa","p":"oʊ","n":20,"reg":true,"mac":[0],"small":[1]},{"g":"o","p":"ɔ","n":6,"reg":true},{"g":"u","p":"ju","n":20,"reg":true,"mac":[0]},{"g":"aw","p":"ɔ","n":7,"reg":true},{"g":"i","p":"Ø","n":6,"reg":true},{"g":"i","p":"ə","n":6,"reg":true},{"g":"th","p":"ð","n":29,"reg":true},{"g":"f","p":"v","n":1,"reg":false},{"g":"o","p":"u","n":9,"reg":true},{"g":"a","p":"ʌ","n":2,"reg":false},{"g":"or","p":"ɔr","n":46,"reg":true},{"g":"ey","p":"eɪ","n":5,"reg":true},{"g":"I","p":"aɪ","n":5,"reg":true},{"g":"o","p":"ʌ","n":35,"reg":true},{"g":"wh","p":"w","n":14,"reg":true},{"g":"a","p":"ɔ","n":15,"reg":true},{"g":"er","p":"ɝ","n":14,"reg":true},{"g":"y","p":"j","n":18,"reg":true},{"g":"our","p":"ʊr","n":1,"reg":true},{"g":"ai","p":"ɛ","n":3,"reg":false},{"g":"er","p":"ɛr","n":2,"reg":false},{"g":"a","p":"Ø","n":12,"reg":true},{"g":"ow","p":"aʊ","n":25,"reg":true},{"g":"eir","p":"ɛr","n":1,"reg":false},{"g":"u","p":"ʌ","n":186,"reg":true},{"g":"ou","p":"aʊ","n":26,"reg":true},{"g":"a","p":"ɛ","n":3,"reg":false},{"g":"ou","p":"ʊ","n":4,"reg":false},{"g":"l","p":"Ø","n":3,"reg":false},{"g":"oo","p":"ʊ","n":14,"reg":true},{"g":"w","p":"Ø","n":2,"reg":false},{"g":"wr","p":"r","n":8,"reg":true},{"g":"e","p":"ɪ","n":95,"reg":true},{"g":"ou","p":"oʊ","n":1,"reg":false,"mac":[0],"small":[1]},{"g":"gh","p":"Ø","n":1,"reg":false},{"g":"qu","p":"kw","n":16,"reg":true},{"g":"oe","p":"oʊ","n":3,"reg":true,"mac":[0],"small":[1]},{"g":"o","p":"Ø","n":4,"reg":true},{"g":"l","p":"əl","n":54,"reg":true},{"g":"ee","p":"ɪ","n":1,"reg":false},{"g":"wh","p":"h","n":3,"reg":true},{"g":"oi","p":"ɔɪ","n":10,"reg":true},{"g":"ng","p":"ŋ","n":69,"reg":true},{"g":"or","p":"ɝ","n":9,"reg":true},{"g":"kn","p":"n","n":12,"reg":true},{"g":"ear","p":"ɪr","n":16,"reg":true},{"g":"r","p":"ər","n":5,"reg":false},{"g":"n","p":"ŋ","n":40,"reg":true},{"g":"ea","p":"eɪ","n":3,"reg":true},{"g":"ough","p":"u","n":1,"reg":false},{"g":"igh","p":"aɪ","n":14,"reg":true,"mac":[0]},{"g":"oo","p":"u","n":23,"reg":true},{"g":"oy","p":"ɔɪ","n":8,"reg":true},{"g":"u","p":"ʊ","n":6,"reg":true},{"g":"es","p":"z","n":2,"reg":true},{"g":"g","p":"dʒ","n":35,"reg":true},{"g":"au","p":"ɑ","n":2,"reg":false},{"g":"ur","p":"ɝ","n":17,"reg":true},{"g":"ere","p":"ɪr","n":1,"reg":true},{"g":"ff","p":"f","n":19,"reg":true},{"g":"tu","p":"tʃ","n":3,"reg":false},{"g":"air","p":"ɛr","n":8,"reg":true},{"g":"al","p":"əl","n":21,"reg":true},{"g":"ear","p":"ɝ","n":8,"reg":true},{"g":"ld","p":"d","n":1,"reg":false},{"g":"dd","p":"d","n":9,"reg":true},{"g":"ou","p":"ʌ","n":7,"reg":true},{"g":"e","p":"aɪ","n":2,"reg":false},{"g":"y","p":"Ø","n":2,"reg":false},{"g":"ough","p":"ɔ","n":3,"reg":true},{"g":"ea","p":"ɛ","n":13,"reg":true},{"g":"ew","p":"ju","n":1,"reg":true},{"g":"ed","p":"d","n":9,"reg":true},{"g":"x","p":"gz","n":3,"reg":false},{"g":"ci","p":"ʃ","n":1,"reg":true},{"g":"al","p":"ɔ","n":5,"reg":true},{"g":"o","p":"wʌ","n":1,"reg":false},{"g":"our","p":"ɔr","n":3,"reg":true},{"g":"s","p":"ʃ","n":2,"reg":true},{"g":"ure","p":"ʊr","n":1,"reg":true},{"g":"tch","p":"tʃ","n":14,"reg":true},{"g":"or","p":"ər","n":16,"reg":true},{"g":"gh","p":"f","n":2,"reg":true},{"g":"s","p":"ʒ","n":3,"reg":true},{"g":"ough","p":"oʊ","n":1,"reg":false,"mac":[0],"small":[1]},{"g":"u","p":"ə","n":25,"reg":true},{"g":"oor","p":"ɔr","n":3,"reg":true},{"g":"ti","p":"tʃ","n":1,"reg":false},{"g":"pp","p":"p","n":16,"reg":true},{"g":"lf","p":"f","n":3,"reg":true},{"g":"ire","p":"aɪr","n":4,"reg":true},{"g":"ie","p":"i","n":8,"reg":true},{"g":"ie","p":"ɛ","n":1,"reg":false},{"g":"hou","p":"aʊ","n":1,"reg":false},{"g":"t","p":"Ø","n":2,"reg":true},{"g":"el","p":"əl","n":4,"reg":true},{"g":"ed","p":"t","n":8,"reg":true},{"g":"ar","p":"ɔr","n":4,"reg":true},{"g":"ie","p":"aɪ","n":1,"reg":true,"mac":[0],"small":[1]},{"g":"ch","p":"ʃ","n":2,"reg":true},{"g":"ure","p":"jər","n":1,"reg":true},{"g":"eau","p":"ju","n":2,"reg":false},{"g":"oh","p":"oʊ","n":1,"reg":false,"mac":[0]},{"g":"u","p":"ɪ","n":2,"reg":false},{"g":"u","p":"Ø","n":9,"reg":true},{"g":"c","p":"ʃ","n":1,"reg":false},{"g":"ea","p":"ə","n":1,"reg":false},{"g":"y","p":"ɪ","n":5,"reg":true},{"g":"are","p":"ɛr","n":11,"reg":true},{"g":"sc","p":"s","n":4,"reg":true},{"g":"s","p":"Ø","n":1,"reg":true},{"g":"eigh","p":"eɪ","n":4,"reg":true},{"g":"u","p":"w","n":1,"reg":false},{"g":"a","p":"ɪ","n":4,"reg":false},{"g":"ti","p":"ʒ","n":1,"reg":false},{"g":"ti","p":"ʃ","n":14,"reg":true},{"g":"oar","p":"ɔr","n":5,"reg":true},{"g":"dge","p":"dʒ","n":3,"reg":true},{"g":"gn","p":"n","n":3,"reg":true},{"g":"i","p":"j","n":1,"reg":false},{"g":"ear","p":"ɛr","n":2,"reg":true},{"g":"ro","p":"ər","n":1,"reg":false},{"g":"xc","p":"ks","n":2,"reg":false},{"g":"oo","p":"ʌ","n":1,"reg":true},{"g":"ear","p":"ɑr","n":1,"reg":false},{"g":"g","p":"Ø","n":1,"reg":true},{"g":"mb","p":"m","n":10,"reg":true},{"g":"o","p":"ɪ","n":1,"reg":false},{"g":"ar","p":"ər","n":5,"reg":true},{"g":"ei","p":"aɪ","n":1,"reg":false},{"g":"t","p":"tʃ","n":3,"reg":false},{"g":"ur","p":"ər","n":2,"reg":true},{"g":"iew","p":"ju","n":1,"reg":false},{"g":"ui","p":"u","n":3,"reg":true},{"g":"d","p":"dʒ","n":2,"reg":false},{"g":"ier","p":"ər","n":1,"reg":false},{"g":"un","p":"ən","n":1,"reg":false},{"g":"augh","p":"ɔ","n":1,"reg":true},{"g":"er","p":"ɪr","n":2,"reg":false},{"g":"o","p":"ʊ","n":2,"reg":false},{"g":"m","p":"əm","n":1,"reg":false},{"g":"g","p":"ʒ","n":3,"reg":true},{"g":"qu","p":"k","n":1,"reg":true},{"g":"you","p":"ju","n":1,"reg":false},{"g":"urr","p":"ɝ","n":2,"reg":true},{"g":"si","p":"ʒ","n":1,"reg":true},{"g":"cc","p":"k","n":3,"reg":true},{"g":"x","p":"z","n":2,"reg":false},{"g":"il","p":"əl","n":1,"reg":true},{"g":"bb","p":"b","n":3,"reg":true},{"g":"gg","p":"g","n":7,"reg":true},{"g":"oe","p":"u","n":2,"reg":false},{"g":"mn","p":"m","n":2,"reg":true},{"g":"ur","p":"ʊr","n":1,"reg":false},{"g":"re","p":"ər","n":2,"reg":true},{"g":"z","p":"t","n":1,"reg":false},{"g":"z","p":"s","n":1,"reg":false},{"g":"zz","p":"z","n":4,"reg":true},{"g":"ge","p":"dʒ","n":1,"reg":true},{"g":"ss","p":"z","n":1,"reg":true},{"g":"ei","p":"eɪ","n":3,"reg":true},{"g":"ps","p":"s","n":1,"reg":true},{"g":"eer","p":"ɪr","n":5,"reg":true},{"g":"ou","p":"u","n":1,"reg":false},{"g":"'","p":"Ø","n":17,"reg":true},{"g":"oe","p":"ʌ","n":1,"reg":false}],"words":[["sam",[0,1,2],0,null],["tam",[3,1,2],0,null],["tom",[3,4,2],0,null],["rot",[5,4,3],0,null],["slot",[0,6,4,3],0,null],["shot",[7,4,3],0,null],["mike",[2,8,9,10],0,null],["rob",[5,4,11],0,null],["ann",[1,12],0,null],["ben",[11,13,14],0,null],["pat",[15,1,3],0,null],["lee",[6,16],0,null],["jay",[17,18],0,null],["may",[2,18],0,null],["bill",[11,19,20],0,null],["dan",[21,1,14],0,null],["kay",[9,18],0,null],["eve",[22,23,10],0,null],["jon",[17,4,14],0,null],["mia",[2,24,25],0,null],["leo",[6,22,26],0,null],["max",[2,1,27],0,null],["ali",[1,6,24],0,null],["zoe",[28,26,22],0,null],["sky",[0,9,29],0,null],["ray",[5,18],0,null],["noah",[14,26,25,30],1,null],["lily",[6,19,6,31],0,null],["finn",[32,19,12],0,null],["tess",[3,13,33],0,null],["coco",[34,26,34,26],0,null],["aria",[35,5,24,25],0,null],["luna",[6,36,14,25],0,null],["milo",[2,8,6,26],0,null],["harry",[37,1,38,31],0,null],["grace",[39,5,40,41,10],0,null],["chloe",[42,6,26,22],0,null],["oliver",[4,6,19,23,43],0,null],["henry",[37,13,14,5,31],0,null],["jacob",[17,40,34,44,11],0,null],["willow",[45,19,20,46],0,null],["scarlett",[0,34,47,6,48,49],0,null],["sophie",[0,26,50,24,10],0,null],["daisy",[21,51,52,31],0,null],["jaxon",[17,1,27,53],0,null],["riley",[5,8,6,54],0,null],["asher",[1,7,43],0,null],["owen",[46,55],0,null],["emma",[13,56,25],0,null],["jack",[17,1,57],0,null],["shack",[7,1,57],0,null],["pack",[15,1,57],0,null],["luke",[6,36,9,10],0,null],["rose",[5,26,52,10],0,null],["ryan",[5,29,25,14],0,null],["ruby",[5,36,11,31],0,null],["kate",[9,40,3,10],0,null],["dean",[21,58,14],0,null],["jane",[17,40,14,10],0,null],["paul",[15,59,6],0,null],["dave",[21,40,23,10],0,null],["jake",[17,40,9,10],0,null],["seth",[0,13,60],0,null],["june",[17,36,14,10],0,null],["cole",[34,26,6,10],0,null],["nash",[14,1,7],0,null],["joel",[17,26,10,6],0,null],["wade",[45,40,21,10],0,null],["gwen",[39,45,13,14],0,null],["beck",[11,13,57],0,null],["chad",[61,1,21],0,null],["alex",[1,6,13,27],0,null],["adam",[1,21,25,2],0,null],["pete",[15,22,3,10],0,null],["josh",[17,4,7],0,null],["theo",[60,22,26],0,null],["drew",[21,5,62],0,null],["tara",[3,1,5,25],0,null],["clay",[34,6,18],0,null],["nina",[14,24,14,25],0,null],["eric",[13,5,19,34],0,null],["sara",[0,63,25],1,null],["andy",[1,14,21,31],0,null],["beth",[11,13,60],0,null],["kirk",[9,64,9],0,null],["joan",[17,65,14],0,null],["carl",[34,47,6],0,null],["nell",[14,13,20],0,null],["ross",[5,66,33],0,null],["tony",[3,26,14,31],0,null],["brad",[11,5,1,21],0,null],["liam",[6,24,25,2],0,null],["alma",[1,6,2,25],0,null],["faith",[32,51,60],0,null],["hugo",[37,67,39,26],0,null],["iris",[8,5,19,0],0,null],["shaw",[7,68],0,null],["reid",[5,22,69,21],0,null],["emily",[13,2,70,6,31],0,null],["olivia",[44,6,19,23,24,25],0,null],["timothy",[3,19,2,44,60,31],0,null],["dorothy",[21,66,5,44,60,31],0,null],["jennifer",[17,13,12,19,32,43],0,null],["dominic",[21,4,2,19,14,19,34],0,null],["chris",[42,5,19,0],0,null],["melody",[2,13,6,44,21,31],0,null],["nick",[14,19,57],0,null],["pick",[15,19,57],0,null],["flick",[32,6,19,57],0,null],["click",[34,6,19,57],0,null],["nicholas",[14,19,42,44,6,25,0],0,null],["samantha",[0,25,2,1,14,60,25],0,null],["benjamin",[11,13,14,17,25,2,19,14],0,null],["abigail",[1,11,19,39,51,6],0,null],["jessica",[17,13,33,19,34,25],0,null],["gregory",[39,5,13,39,44,5,31],0,null],["natalie",[14,1,3,25,6,24,10],0,null],["cassidy",[34,1,33,19,21,31],0,null],["cameron",[34,1,2,48,5,44,14],0,null],["zachary",[28,1,42,25,5,31],0,null],["madison",[2,1,21,19,0,44,14],0,null],["harmony",[37,47,2,44,14,31],0,null],["everly",[13,23,43,6,31],0,null],["delaney",[21,48,6,40,14,54],0,null],["trinity",[3,5,19,14,19,3,31],0,null],["jeremy",[17,13,5,48,2,31],0,null],["bethany",[11,13,60,25,14,31],0,null],["avery",[40,23,48,5,31],0,null],["jasmine",[17,1,52,2,19,14,10],0,null],["beverly",[11,13,23,43,6,31],0,null],["juliet",[17,36,6,24,13,3],0,null],["rosalie",[5,26,52,25,6,24,10],0,null],["destiny",[21,13,0,3,19,14,31],0,null],["melanie",[2,13,6,25,14,24,10],0,null],["stephanie",[0,3,13,50,25,14,24,10],0,null],["penelope",[15,48,14,13,6,44,15,22],0,null],["kimberly",[9,19,2,11,43,6,31],0,null],["valerie",[23,1,6,48,5,24,10],0,null],["veronica",[23,48,5,4,14,19,34,25],0,null],["am",[1,2],0,null],["the",[71,48],1,null],["inside",[19,14,0,8,21,10],0,null],["of",[4,72],1,null],["and",[1,14,21],0,null],["to",[3,73],1,null],["in",[19,14],0,null],["that",[71,1,3],0,null],["it",[19,3],0,null],["he",[37,22],0,null],["was",[45,74,52],1,null],["for",[32,75],0,null],["on",[4,14],0,null],["are",[47,10],1,null],["as",[1,52],1,null],["with",[45,19,71],0,null],["his",[37,19,52],0,null],["they",[71,76],0,null],["prey",[15,5,76],0,null],["I",[77],1,null],["at",[1,3],0,null],["be",[11,22],0,null],["this",[71,19,0],0,null],["have",[37,1,23,10],1,null],["from",[32,5,78,2],0,null],["by",[11,29],0,null],["not",[14,4,3],0,null],["what",[79,74,3],1,null],["all",[80,20],0,null],["were",[45,81,10],1,null],["we",[45,22],0,null],["when",[79,13,14],0,null],["your",[82,83],0,null],["can",[34,1,14],0,null],["said",[0,84,21],1,null],["there",[71,85,10],1,null],["use",[67,52,10],0,["/juz/ verb","/jus/ noun"]],["an",[1,14],0,null],["each",[22,86,61],0,null],["which",[79,19,61],0,null],["she",[7,22],0,null],["do",[21,73],0,null],["how",[37,87],0,null],["their",[71,88],1,null],["if",[19,32],0,null],["will",[45,19,20],0,null],["up",[89,15],0,null],["other",[78,71,43],0,null],["about",[25,11,90,3],0,null],["out",[90,3],0,null],["many",[2,91,14,31],1,null],["then",[71,13,14],0,null],["them",[71,13,2],0,null],["these",[71,22,52,10],0,null],["so",[0,26],0,null],["some",[0,78,2,10],0,null],["her",[37,81],0,null],["would",[45,92,93,21],1,null],["make",[2,40,9,10],0,null],["like",[6,8,9,10],0,null],["likes",[6,8,9,10,0],0,null],["him",[37,19,2],0,null],["into",[19,14,3,73],0,null],["time",[3,8,2,10],0,null],["has",[37,1,52],0,null],["look",[6,94,9],0,null],["two",[3,95,73],1,null],["more",[2,75,10],0,null],["write",[96,8,3,10],0,null],["go",[39,26],0,null],["see",[0,16],0,null],["number",[14,89,2,11,43],0,null],["no",[14,26],0,null],["way",[45,18],0,null],["beneath",[11,97,14,58,60],0,null],["brake",[11,5,40,9,10],0,null],["crow",[34,5,46],0,null],["dough",[21,98,99],1,null],["fake",[32,40,9,10],0,null],["flake",[32,6,40,9,10],0,null],["quake",[100,40,9,10],0,null],["shake",[7,40,9,10],0,null],["stake",[0,3,40,9,10],0,null],["stow",[0,3,46],0,null],["toe",[3,101],0,null],["wake",[45,40,9,10],0,null],["woe",[45,101],0,null],["could",[34,92,93,21],1,null],["people",[15,22,102,15,103,10],0,null],["my",[2,29],0,null],["than",[71,1,14],0,null],["first",[32,64,0,3],0,null],["water",[45,80,3,43],0,null],["been",[11,104,14],1,null],["call",[34,80,20],0,null],["who",[105,73],1,null],["oil",[106,6],0,null],["its",[19,3,0],0,null],["now",[14,87],0,null],["wow",[45,87],0,null],["plow",[15,6,87],0,null],["find",[32,8,14,21],0,null],["long",[6,4,107],0,null],["down",[21,87,14],0,null],["day",[21,18],0,null],["did",[21,19,21],0,null],["get",[39,13,3],0,null],["come",[34,78,2,10],0,null],["made",[2,40,21,10],0,null],["ate",[40,3,10],0,null],["part",[15,47,3],0,null],["over",[26,23,43],0,null],["new",[14,62],0,null],["sound",[0,90,14,21],0,null],["take",[3,40,9,10],0,null],["only",[26,14,6,31],0,null],["little",[6,19,49,103,10],0,null],["work",[45,108,9],0,null],["worm",[45,108,2],0,null],["worse",[45,108,0,10],0,null],["word",[45,108,21],0,null],["know",[109,46],0,null],["place",[15,6,40,41,10],0,null],["year",[82,110],0,null],["tear",[3,110],0,["/tɪr/ from crying","/tɛr/ to rip"]],["live",[6,19,23,10],0,["/lɪv/ verb","/laɪv/ adjective"]],["me",[2,22],0,null],["back",[11,1,57],0,null],["give",[39,19,23,10],0,null],["most",[2,26,0,3],0,null],["very",[23,13,5,31],0,null],["after",[1,32,3,43],0,null],["thing",[60,19,107],0,null],["our",[90,111],1,null],["just",[17,89,0,3],0,null],["name",[14,40,2,10],0,null],["good",[39,94,21],0,null],["sentence",[0,13,14,3,48,14,41,10],0,null],["man",[2,1,14],0,null],["pan",[15,1,14],0,null],["tan",[3,1,14],0,null],["think",[60,19,112,9],0,null],["blink",[11,6,19,112,9],0,null],["say",[0,18],0,null],["great",[39,5,113,3],0,null],["where",[79,85,10],1,null],["help",[37,13,6,15],0,null],["through",[60,5,114],1,null],["much",[2,89,61],0,null],["before",[11,97,32,75,10],0,null],["line",[6,8,14,10],0,null],["right",[5,115,3],0,null],["too",[3,116],0,null],["mean",[2,58,14],0,null],["old",[26,6,21],0,null],["any",[91,14,31],1,null],["shame",[7,40,2,10],0,null],["tame",[3,40,2,10],0,null],["tell",[3,13,20],0,null],["boy",[11,117],0,null],["follow",[32,4,20,46],0,null],["came",[34,40,2,10],0,null],["fame",[32,40,2,10],0,null],["want",[45,35,14,3],0,null],["show",[7,46],0,null],["also",[80,6,0,26],0,null],["around",[25,5,90,14,21],0,null],["form",[32,75,2],0,null],["three",[60,5,16],0,null],["small",[0,2,80,20],0,null],["set",[0,13,3],0,null],["met",[2,13,3],0,null],["wet",[45,13,3],0,null],["put",[15,118,3],0,null],["end",[13,14,21],0,null],["does",[21,78,119],1,["/dʌz/ verb","/doʊz/ female deer"]],["another",[25,14,78,71,43],0,null],["well",[45,13,20],0,null],["large",[6,47,120,10],0,null],["must",[2,89,0,3],0,null],["big",[11,19,39],0,null],["even",[22,23,55],0,null],["such",[0,89,61],0,null],["because",[11,97,34,121,52,10],1,null],["turn",[3,122,14],0,null],["here",[37,123],0,null],["why",[79,29],0,null],["ask",[1,0,9],0,null],["task",[3,1,0,9],0,null],["went",[45,13,14,3],0,null],["men",[2,13,14],0,null],["read",[5,22,86,21],0,["/rid/ present tense","/rɛd/ past tense"]],["need",[14,16,21],0,null],["land",[6,1,14,21],0,null],["different",[21,19,124,43,48,14,3],0,null],["home",[37,26,2,10],0,null],["us",[89,0],0,null],["move",[2,73,23,10],0,null],["try",[3,5,29],0,null],["kind",[9,8,14,21],0,null],["hand",[37,1,14,21],0,null],["picture",[15,19,34,125,111,10],1,null],["again",[25,39,84,14],1,null],["change",[61,40,14,120,10],0,null],["off",[4,124],0,null],["play",[15,6,18],0,null],["spell",[0,15,13,20],0,null],["air",[126],0,null],["away",[25,45,18],0,null],["animal",[1,14,19,2,127],0,null],["house",[37,90,0,10],0,["/haʊs/ noun","/haʊz/ verb"]],["point",[15,106,14,3],0,null],["page",[15,40,120,10],0,null],["letter",[6,13,49,43],0,null],["mother",[2,78,71,43],0,null],["moth",[2,4,60],0,null],["math",[2,1,60],0,null],["bath",[11,1,60],0,null],["answer",[1,14,0,95,43],1,null],["father",[32,35,71,43],0,null],["found",[32,90,14,21],0,null],["study",[0,3,89,21,31],0,null],["still",[0,3,19,20],0,null],["learn",[6,128,14],0,null],["pearl",[15,128,6],0,null],["earn",[128,14],0,null],["should",[7,92,129],1,null],["america",[25,2,13,5,19,34,25],0,null],["world",[45,108,6,21],0,null],["worth",[45,108,60],0,null],["worst",[45,108,0,3],0,null],["high",[37,115],0,null],["every",[13,23,43,31],0,null],["near",[14,110],0,null],["add",[1,130],0,null],["food",[32,116,21],0,null],["between",[11,97,3,45,16,14],0,null],["own",[46,14],0,null],["below",[11,97,6,46],0,null],["country",[34,131,14,3,5,31],0,null],["plant",[15,6,1,14,3],0,null],["last",[6,1,0,3],0,null],["school",[0,42,116,6],0,null],["keep",[9,16,15],0,null],["tree",[3,5,16],0,null],["never",[14,13,23,43],0,null],["start",[0,3,47,3],0,null],["city",[41,19,3,31],0,null],["earth",[128,60],0,null],["eye",[132,133,10],1,null],["light",[6,115,3],0,null],["thought",[60,134,3],0,null],["head",[37,135,21],0,null],["under",[89,14,21,43],0,null],["story",[0,3,66,5,31],0,null],["saw",[0,68],0,null],["left",[6,13,32,3],0,null],["few",[32,136],0,null],["due",[21,36,10],0,null],["while",[79,8,6,10],0,null],["something",[0,78,2,10,60,19,107],0,null],["along",[25,6,4,107],0,null],["seemed",[0,16,2,137],0,null],["might",[2,115,3],0,null],["children",[61,19,6,21,5,55],0,null],["close",[34,6,26,52,10],0,["/kloʊz/ verb","/kloʊs/ adjective, near"]],["hard",[37,47,21],0,null],["example",[97,138,1,2,15,103,10],1,null],["seem",[0,16,2],0,null],["open",[26,15,55],0,null],["next",[14,13,27,3],0,null],["begin",[11,97,39,19,14],0,null],["life",[6,8,32,10],0,null],["always",[80,6,45,18,52],0,null],["those",[71,26,52,10],0,null],["both",[11,26,60],0,null],["paper",[15,40,15,43],0,null],["together",[3,44,39,13,71,43],0,null],["got",[39,4,3],0,null],["group",[39,5,102,36,15],0,null],["often",[4,32,3,55],0,null],["important",[19,2,15,75,3,25,14,3],0,null],["until",[89,14,3,19,6],0,null],["car",[34,47],0,null],["tar",[3,47],0,null],["cars",[34,47,52],0,null],["bars",[11,47,52],0,null],["second",[0,13,34,53,21],0,["/ˈsɛkənd/ after first, unit of time","/sɪˈkɑnd/ to transfer (rare)"]],["run",[5,89,14],0,null],["ton",[3,78,14],0,null],["won",[45,78,14],0,null],["spun",[0,15,89,14],0,null],["late",[6,40,3,10],0,null],["date",[21,40,3,10],0,null],["fate",[32,40,3,10],0,null],["music",[2,67,52,19,34],0,null],["side",[0,8,21,10],0,null],["ride",[5,8,21,10],0,null],["special",[0,15,13,139,127],0,null],["feet",[32,16,3],0,null],["fee",[32,16],0,null],["white",[79,8,3,10],0,null],["mile",[2,8,6,10],0,null],["night",[14,115,3],0,null],["walk",[45,140,9],0,null],["began",[11,97,39,1,14],0,null],["idea",[8,21,22,25],0,null],["sea",[0,58],0,null],["seam",[0,58,2],0,null],["knee",[109,16],0,null],["fish",[32,19,7],0,null],["dish",[21,19,7],0,null],["mountain",[2,90,14,3,86,70,14],0,null],["grow",[39,5,46],0,null],["stop",[0,3,4,15],0,null],["took",[3,94,9],0,null],["once",[141,14,41,10],1,null],["river",[5,19,23,43],0,null],["base",[11,40,0,10],0,null],["four",[32,142],1,null],["hear",[37,110],0,null],["carry",[34,1,38,31],0,null],["horse",[37,75,0,10],0,null],["state",[0,3,40,3,10],0,null],["cut",[34,89,3],0,null],["sure",[143,144],0,null],["book",[11,94,9],0,null],["watch",[45,35,145],0,null],["color",[34,78,6,146],0,null],["face",[32,40,41,10],0,null],["without",[45,19,71,90,3],0,null],["wood",[45,94,21],0,null],["main",[2,51,14],0,null],["later",[6,40,3,43],0,null],["enough",[97,14,131,147],0,null],["miss",[2,19,33],0,null],["hiss",[37,19,33],0,null],["bliss",[11,6,19,33],0,null],["plain",[15,6,51,14],0,null],["girl",[39,64,6],0,null],["usual",[67,148,36,127],0,null],["eat",[22,86,3],0,null],["young",[82,131,107],0,null],["ready",[5,135,21,31],0,null],["above",[25,11,78,23,10],0,null],["far",[32,47],0,null],["ever",[13,23,43],0,null],["indian",[19,14,21,19,25,14],0,null],["red",[5,13,21],0,null],["really",[5,58,20,31],0,null],["real",[5,58,6],0,null],["seal",[0,58,6],0,null],["list",[6,19,0,3],0,null],["almost",[80,6,2,26,0,3],0,null],["though",[71,149],1,null],["let",[6,13,3],0,null],["feel",[32,16,6],0,null],["talk",[3,140,9],0,null],["bird",[11,64,21],0,null],["soon",[0,116,14],0,null],["body",[11,4,21,31],0,null],["dog",[21,4,39],0,null],["hog",[37,4,39],0,null],["bog",[11,4,39],0,null],["catalog",[34,1,3,25,6,4,39],0,null],["sits",[0,19,3,0],0,null],["cats",[34,1,3,0],0,null],["rats",[5,1,3,0],0,null],["trees",[3,5,16,52],0,null],["crash",[34,5,1,7],0,null],["sees",[0,16,52],0,null],["jog",[17,4,39],0,null],["family",[32,1,2,19,6,31],0,null],["direct",[21,19,5,13,34,3],0,null],["pose",[15,26,52,10],0,null],["song",[0,4,107],0,null],["leave",[6,58,23,10],0,null],["being",[11,22,19,107],0,null],["measure",[2,135,148,150,5,10],0,null],["door",[21,151],0,null],["product",[15,5,4,21,89,34,3],0,null],["black",[11,6,1,57],0,null],["short",[7,75,3],0,null],["numeral",[14,36,2,43,127],0,null],["stand",[0,3,1,14,21],0,null],["class",[34,6,1,33],0,null],["sun",[0,89,14],0,null],["question",[100,13,0,152,53],1,null],["happen",[37,1,153,55],0,null],["complete",[34,44,2,15,6,22,3,10],0,null],["treat",[3,5,58,3],0,null],["neat",[14,58,3],0,null],["area",[63,22,25],1,null],["ship",[7,19,15],0,null],["mark",[2,47,9],0,null],["half",[37,1,154],0,null],["rock",[5,4,57],0,null],["rocks",[5,4,57,0],0,null],["order",[75,21,43],0,null],["problem",[15,5,4,11,6,48,2],0,null],["fire",[32,155],0,null],["south",[0,90,60],0,null],["room",[5,116,2],0,null],["knew",[109,62],0,null],["piece",[15,156,41,10],0,null],["since",[0,19,14,41,10],0,null],["told",[3,26,6,21],0,null],["bold",[11,26,6,21],0,null],["mold",[2,26,6,21],0,null],["pass",[15,1,33],0,null],["farm",[32,47,2],0,null],["farms",[32,47,2,52],0,null],["usually",[67,148,36,25,20,31],1,null],["top",[3,4,15],0,null],["tops",[3,4,15,0],0,null],["hop",[37,4,15],0,null],["king",[9,19,107],0,null],["friend",[32,5,157,14,21],1,null],["town",[3,87,14],0,null],["easy",[58,52,31],0,null],["space",[0,15,40,41,10],0,null],["heard",[37,128,21],0,null],["best",[11,13,0,3],0,null],["hour",[158,111],1,null],["better",[11,13,49,43],0,null],["true",[3,5,36,10],0,null],["become",[11,97,34,78,2,10],0,null],["during",[21,122,19,107],0,null],["hundred",[37,89,14,21,5,48,21],0,null],["five",[32,8,23,10],0,null],["across",[25,34,5,4,33],0,null],["remember",[5,97,2,13,2,11,43],0,null],["today",[3,44,21,18],0,null],["step",[0,3,13,15],0,null],["early",[128,6,31],0,null],["hold",[37,26,6,21],0,null],["west",[45,13,0,3],0,null],["ground",[39,5,90,14,21],0,null],["however",[37,87,13,23,43],0,null],["interest",[19,14,3,10,5,13,0,3],0,null],["low",[6,46],0,null],["reach",[5,58,61],0,null],["fast",[32,1,0,3],0,null],["listen",[6,19,0,159,55],0,null],["six",[0,19,27],0,null],["happened",[37,1,153,48,14,137],0,null],["table",[3,40,11,103,10],0,null],["whole",[105,26,6,10],0,null],["travel",[3,5,1,23,160],0,null],["less",[6,13,33],0,null],["morning",[2,75,14,19,107],0,null],["ten",[3,13,14],0,null],["kitten",[9,19,49,48,14],0,null],["wave",[45,40,23,10],0,null],["waves",[45,40,23,10,52],0,null],["simple",[0,19,2,15,103,10],0,null],["reached",[5,58,61,161],0,null],["several",[0,13,23,43,127],0,null],["vowel",[23,87,160],0,null],["wind",[45,19,14,21],0,["/wɪnd/ moving air","/waɪnd/ to turn"]],["toward",[3,44,45,162,21],0,null],["war",[45,162],0,null],["lay",[6,18],0,null],["covered",[34,78,23,43,137],0,null],["against",[25,39,84,14,0,3],1,null],["pattern",[15,1,49,43,14],0,null],["slow",[0,6,46],0,null],["center",[41,13,14,3,43],0,null],["himself",[37,19,2,0,13,6,32],0,null],["self",[0,13,6,32],0,null],["love",[6,78,23,10],0,null],["person",[15,81,0,44,14],0,null],["money",[2,78,14,54],0,null],["serve",[0,81,23,10],0,null],["appear",[25,153,110],0,null],["passed",[15,1,33,161],0,null],["road",[5,65,21],0,null],["map",[2,1,15],0,null],["rain",[5,40,69,14],0,null],["rule",[5,36,6,10],0,null],["govern",[39,78,23,43,14],0,null],["pull",[15,118,20],0,null],["cold",[34,26,6,21],0,null],["notice",[14,26,3,19,41,10],0,null],["north",[14,75,60],0,null],["voice",[23,106,41,10],0,null],["slowly",[0,6,46,6,31],0,null],["fall",[32,80,20],0,null],["power",[15,87,43],0,null],["unit",[67,14,19,3],0,null],["coast",[34,65,0,3],0,null],["pulled",[15,118,20,137],0,null],["fine",[32,8,14,10],0,null],["draw",[21,5,68],0,null],["certain",[41,81,3,86,19,14],0,null],["fly",[32,6,29],0,null],["seen",[0,16,14],0,null],["lead",[6,58,21],0,["/lid/ to guide","/lɛd/ the metal"]],["cry",[34,5,29],0,null],["cried",[34,5,163,21],0,null],["dark",[21,47,9],0,null],["park",[15,47,9],0,null],["plan",[15,6,1,14],0,null],["machine",[2,25,164,24,14,10],0,null],["note",[14,26,3,10],0,null],["wait",[45,51,3],0,null],["sing",[0,19,107],0,null],["figure",[32,19,39,165],0,null],["star",[0,3,47],0,null],["stars",[0,3,47,52],0,null],["box",[11,4,27],0,null],["noun",[14,90,14],0,null],["field",[32,156,6,21],0,null],["rest",[5,13,0,3],0,null],["correct",[34,44,38,13,34,3],0,null],["able",[40,11,103,10],0,null],["pound",[15,90,14,21],0,null],["done",[21,78,14,10],0,null],["beauty",[11,166,3,31],1,null],["beautiful",[11,166,3,70,32,150,6],1,null],["drive",[21,5,8,23,10],0,null],["stood",[0,3,94,21],0,null],["upon",[150,15,4,14],0,null],["contain",[34,53,3,51,14],0,null],["front",[32,5,78,14,3],0,null],["english",[97,112,39,6,19,7],0,null],["teach",[3,58,61],0,null],["week",[45,16,9],0,null],["halt",[37,35,6,3],0,null],["final",[32,8,14,127],0,null],["gave",[39,40,23,10],0,null],["green",[39,5,16,14],0,null],["oh",[167],1,null],["quickly",[100,19,57,6,31],0,null],["quick",[100,19,57],0,null],["finally",[32,8,14,25,20,31],0,null],["develop",[21,97,23,13,6,44,15],0,null],["sleep",[0,6,16,15],0,null],["warm",[45,162,2],0,null],["free",[32,5,16],0,null],["ski",[0,9,24],0,null],["pea",[15,58],0,null],["minute",[2,19,14,168,3,10],1,["/ˈmɪnɪt/ unit of time","/maɪˈnut/ tiny"]],["strong",[0,3,5,4,107],0,null],["became",[11,97,34,40,2,10],0,null],["mind",[2,8,14,21],0,null],["shown",[7,46,14],0,null],["behind",[11,97,37,8,14,21],0,null],["clear",[34,6,110],0,null],["tail",[3,40,69,6],0,null],["bail",[11,51,6],0,null],["fail",[32,51,6],0,null],["hail",[37,51,6],0,null],["mail",[2,51,6],0,null],["nail",[14,51,6],0,null],["verb",[23,81,11],0,null],["produce",[15,5,26,21,36,41,10],0,["/ˈproʊdus/ noun, fruit and vegetables","/prəˈdus/ verb"]],["fact",[32,1,34,3],0,null],["street",[0,3,5,16,3],0,null],["inch",[19,14,61],0,null],["multiply",[2,89,6,3,19,15,6,29],0,null],["nothing",[14,78,60,19,107],0,null],["course",[34,142,0,10],0,null],["decided",[21,97,41,8,21,97,21],0,null],["stay",[0,3,18],0,null],["wheel",[79,16,6],0,null],["heel",[37,16,6],0,null],["peel",[15,16,6],0,null],["kneel",[109,16,6],0,null],["full",[32,118,20],0,null],["surface",[0,122,32,25,41,10],0,null],["force",[32,75,41,10],0,null],["blue",[11,6,36,10],0,null],["building",[11,169,19,6,21,19,107],0,null],["object",[4,11,17,13,34,3],0,["/ˈɑbdʒɛkt/ noun","/əbˈdʒɛkt/ verb"]],["ocean",[26,170,171,14],1,null],["decide",[21,97,41,8,21,10],0,null],["system",[0,172,0,3,48,2],0,null],["busy",[11,168,52,31],1,null],["test",[3,13,0,3],0,null],["carefully",[34,173,32,150,20,31],0,null],["record",[5,13,34,146,21],0,["/ˈrɛkərd/ noun","/rɪˈkɔrd/ verb"]],["scientist",[174,8,55,3,19,0,3],0,null],["science",[174,8,55,41,10],0,null],["scent",[174,13,14,3],0,null],["boat",[11,65,3],0,null],["common",[34,4,56,53],0,null],["gold",[39,26,6,21],0,null],["possible",[15,4,33,19,11,103,10],0,null],["plane",[15,6,40,14,10],0,null],["known",[109,46,14],0,null],["age",[40,120,10],0,null],["island",[8,175,6,25,14,21],0,null],["dry",[21,5,29],0,null],["wonder",[45,78,14,21,43],0,null],["laugh",[6,1,169,147],0,null],["thousand",[60,90,52,25,14,21],0,null],["ago",[25,39,26],0,null],["ran",[5,1,14],0,null],["check",[61,13,57],0,null],["game",[39,40,2,10],0,null],["shape",[7,40,15,10],0,null],["equip",[97,100,19,15],0,null],["round",[5,90,14,21],0,null],["brought",[11,5,134,3],0,null],["heat",[37,58,3],0,null],["snow",[0,14,46],0,null],["bed",[11,13,21],0,null],["bring",[11,5,19,107],0,null],["understand",[89,14,21,43,0,3,1,14,21],0,null],["sit",[0,19,3],0,null],["perhaps",[15,43,37,1,15,0],0,null],["fill",[32,19,20],0,null],["lid",[6,19,21],0,null],["hid",[37,19,21],0,null],["east",[58,0,3],0,null],["explain",[97,27,15,6,51,14],0,null],["weight",[45,176,3],0,null],["language",[6,1,112,39,177,178,120,10],1,null],["meet",[2,16,3],0,null],["print",[15,5,19,14,3],0,null],["capital",[34,1,15,19,3,127],0,null],["deep",[21,16,15],0,null],["finish",[32,19,14,19,7],0,null],["yes",[82,13,0],0,null],["discover",[21,19,0,34,78,23,43],0,null],["stretch",[0,3,5,13,145],0,null],["equation",[97,100,40,179,53],1,null],["season",[0,58,52,53],0,null],["yet",[82,13,3],0,null],["solution",[0,44,6,36,180,53],0,null],["government",[39,78,23,43,14,2,48,14,3],0,null],["magnet",[2,1,39,14,97,3],0,null],["filled",[32,19,20,137],0,null],["silver",[0,19,6,23,43],0,null],["thank",[60,1,112,9],0,null],["branch",[11,5,1,14,61],0,null],["hot",[37,4,3],0,null],["knot",[109,4,3],0,null],["match",[2,1,145],0,null],["suffix",[0,89,124,19,27],0,null],["train",[3,5,51,14],0,null],["fig",[32,19,39],0,null],["afraid",[25,32,5,51,21],0,null],["prove",[15,5,73,23,10],0,null],["sister",[0,19,0,3,43],0,null],["alone",[25,6,26,14,10],0,null],["cheese",[61,16,52,10],0,null],["leg",[6,13,39],0,null],["wash",[45,35,7],0,null],["exercise",[13,27,43,41,8,52,10],0,null],["block",[11,6,4,57],0,null],["lock",[6,4,57],0,null],["mock",[2,4,57],0,null],["shock",[7,4,57],0,null],["wall",[45,80,20],0,null],["spread",[0,15,5,135,21],0,null],["catch",[34,1,145],0,null],["crowd",[34,5,87,21],0,null],["mount",[2,90,14,3],0,null],["bell",[11,13,20],0,null],["wish",[45,19,7],0,null],["fun",[32,89,14],0,null],["pair",[15,126],0,null],["board",[11,181,21],0,null],["hoard",[37,181,21],0,null],["include",[19,14,34,6,36,21,10],0,null],["joy",[17,117],0,null],["enjoy",[97,14,17,117],0,null],["winter",[45,19,14,3,43],0,null],["tube",[3,36,11,10],0,null],["rude",[5,36,21,10],0,null],["crude",[34,5,36,21,10],0,null],["brute",[11,5,36,3,10],0,null],["sat",[0,1,3],0,null],["famous",[32,40,2,102,150,0],0,null],["written",[96,19,49,48,14],0,null],["thin",[60,19,14],0,null],["wild",[45,8,6,21],0,null],["triangle",[3,5,8,1,112,39,103,10],0,null],["instrument",[19,14,0,3,5,150,2,48,14,3],0,null],["planet",[15,6,1,14,97,3],0,null],["kept",[9,13,15,3],0,null],["colony",[34,4,6,44,14,31],0,null],["glass",[39,6,1,33],0,null],["enter",[13,14,3,43],0,null],["grass",[39,5,1,33],0,null],["major",[2,40,17,146],0,null],["cow",[34,87],0,null],["bow",[11,87],0,["/baʊ/ to bend","/boʊ/ ribbon, archery"]],["vow",[23,87],0,null],["fresh",[32,5,13,7],0,null],["job",[17,4,11],0,null],["search",[0,128,61],0,null],["edge",[13,182],0,null],["send",[0,13,14,21],0,null],["sign",[0,8,183],0,null],["yellow",[82,13,20,46],0,null],["visit",[23,19,52,19,3],0,null],["bowl",[11,46,6],0,null],["past",[15,1,0,3],0,null],["poem",[15,26,97,2],0,null],["soft",[0,4,32,3],0,null],["fold",[32,26,6,21],0,null],["bright",[11,5,115,3],0,null],["quiet",[100,8,48,3],0,null],["gas",[39,1,0],0,null],["design",[21,97,52,8,183],1,null],["weather",[45,135,71,43],0,null],["poor",[15,151],0,null],["month",[2,78,14,60],0,null],["lot",[6,4,3],0,null],["lots",[6,4,3,0],0,null],["pot",[15,4,3],0,null],["pots",[15,4,3,0],0,null],["dot",[21,4,3],0,null],["million",[2,19,20,184,53],1,null],["experiment",[97,27,15,13,5,19,2,48,14,3],0,null],["bear",[11,185],0,null],["bottom",[11,4,49,44,2],0,null],["key",[9,54],0,null],["bee",[11,16],0,null],["tea",[3,58],0,null],["happy",[37,1,153,31],0,null],["iron",[8,186,14],1,null],["hope",[37,26,15,10],0,null],["single",[0,19,112,39,103,10],0,null],["flower",[32,6,87,43],0,null],["stick",[0,3,19,57],0,null],["trick",[3,5,19,57],0,null],["clothes",[34,6,26,71,119],0,null],["flat",[32,6,1,3],0,null],["strange",[0,3,5,40,14,120,10],0,null],["twenty",[3,45,13,14,3,31],0,null],["gone",[39,4,14,10],0,null],["skin",[0,9,19,14],0,null],["trade",[3,5,40,21,10],0,null],["smile",[0,2,8,6,10],0,null],["crease",[34,5,58,0,10],0,null],["trip",[3,5,19,15],0,null],["hole",[37,26,6,10],0,null],["office",[4,124,19,41,10],0,null],["receive",[5,97,41,22,69,23,10],0,null],["row",[5,46],0,["/roʊ/ a line, to paddle","/raʊ/ an argument"]],["path",[15,1,60],0,null],["mouth",[2,90,60],0,null],["exact",[97,138,1,34,3],1,null],["symbol",[0,172,2,11,44,6],0,null],["die",[21,8,10],0,null],["least",[6,58,0,3],0,null],["trouble",[3,5,131,11,103,10],0,null],["shout",[7,90,3],0,null],["except",[97,187,13,15,3],1,null],["wrote",[96,26,3,10],0,null],["seed",[0,16,21],0,null],["tone",[3,26,14,10],0,null],["join",[17,106,14],0,null],["suggest",[0,150,39,120,13,0,3],0,null],["clean",[34,6,58,14],0,null],["break",[11,5,113,9],0,null],["steak",[0,3,113,9],0,null],["lady",[6,40,21,31],0,null],["yard",[82,47,21],0,null],["rise",[5,8,52,10],0,null],["bad",[11,1,21],0,null],["blow",[11,6,46],0,null],["blood",[11,6,188,21],0,null],["touch",[3,131,61],0,null],["grew",[39,5,62],0,null],["hit",[37,19,3],0,null],["hits",[37,19,3,0],0,null],["cent",[41,13,14,3],0,null],["mix",[2,19,27],0,null],["team",[3,58,2],0,null],["wire",[45,155],0,null],["cost",[34,4,0,3],0,null],["lost",[6,4,0,3],0,null],["corner",[34,75,14,43],0,null],["brown",[11,5,87,14],0,null],["wear",[45,185],0,null],["garden",[39,47,21,48,14],0,null],["equal",[22,100,127],0,null],["sent",[0,13,14,3],0,null],["choose",[61,116,52,10],0,null],["fell",[32,13,20],0,null],["fit",[32,19,3],0,null],["flow",[32,6,46],0,null],["fair",[32,126],0,null],["bank",[11,1,112,9],0,null],["collect",[34,44,20,13,34,3],0,null],["save",[0,40,23,10],0,null],["control",[34,44,14,3,5,26,6],0,null],["decimal",[21,13,41,19,2,127],0,null],["ear",[110],0,null],["ears",[110,52],0,null],["else",[13,6,0,10],0,null],["quite",[100,8,3,10],0,null],["broke",[11,5,26,9,10],0,null],["case",[34,40,0,10],0,null],["middle",[2,19,130,103,10],0,null],["kill",[9,19,20],0,null],["son",[0,78,14],0,null],["lake",[6,40,9,10],0,null],["moment",[2,26,2,48,14,3],0,null],["scale",[0,34,40,6,10],0,null],["village",[23,19,20,178,120,10],1,null],["image",[19,2,178,120,10],1,null],["loud",[6,90,21],0,null],["distance",[21,19,0,3,25,14,41,10],0,null],["spring",[0,15,5,19,107],0,null],["heart",[37,189,3],1,null],["observe",[44,11,52,81,23,10],0,null],["rich",[5,19,61],0,null],["child",[61,8,6,21],0,null],["thick",[60,19,57],0,null],["straight",[0,3,5,40,69,190,30,3],0,null],["worker",[45,108,9,43],0,null],["consonant",[34,4,14,0,44,14,25,14,3],0,null],["position",[15,44,52,19,180,53],0,null],["nation",[14,40,180,53],0,null],["dictionary",[21,19,34,180,44,14,63,31],1,null],["wide",[45,8,21,10],0,null],["milk",[2,19,6,9],0,null],["sail",[0,51,6],0,null],["speed",[0,15,16,21],0,null],["material",[2,25,3,97,5,24,127],0,null],["method",[2,13,60,44,21],0,null],["fraction",[32,5,1,34,180,53],0,null],["action",[1,34,180,53],0,null],["organ",[75,39,25,14],0,null],["forest",[32,66,5,97,0,3],0,null],["pay",[15,18],0,null],["race",[5,40,41,10],0,null],["window",[45,19,14,21,46],0,null],["section",[0,13,34,180,53],0,null],["store",[0,3,75,10],0,null],["dress",[21,5,13,33],0,null],["summer",[0,89,56,43],0,null],["cloud",[34,6,90,21],0,null],["jump",[17,89,2,15],0,null],["surprise",[0,150,5,15,5,8,52,10],0,null],["baby",[11,40,11,31],0,null],["grand",[39,5,1,14,21],0,null],["stone",[0,3,26,14,10],0,null],["tiny",[3,8,14,31],0,null],["climb",[34,6,8,191],1,null],["cool",[34,116,6],0,null],["modern",[2,4,21,43,14],0,null],["phrase",[50,5,40,52,10],0,null],["sad",[0,1,21],0,null],["pad",[15,1,21],0,null],["lad",[6,1,21],0,null],["valley",[23,1,20,54],0,null],["double",[21,131,11,103,10],0,null],["seat",[0,22,86,3],0,null],["arrange",[25,38,40,14,120,10],0,null],["neighbor",[14,176,11,146],0,null],["feed",[32,16,21],0,null],["skill",[0,9,19,20],0,null],["chill",[61,19,20],0,null],["women",[45,192,2,97,14],1,null],["metal",[2,13,3,127],0,null],["oxygen",[4,27,172,120,55],0,null],["sugar",[143,118,39,193],1,null],["death",[21,135,60],0,null],["eight",[176,3],0,null],["pretty",[15,5,97,49,31],0,null],["steal",[0,3,58,6],0,null],["value",[23,1,6,67,10],1,null],["root",[5,116,3],0,null],["effect",[97,124,13,34,3],0,null],["buy",[11,169,29],0,null],["plate",[15,6,40,3,10],0,null],["jill",[17,19,20],0,null],["blot",[11,6,4,3],0,null],["clot",[34,6,4,3],0,null],["dates",[21,40,3,10,0],0,null],["grill",[39,5,19,20],0,null],["mill",[2,19,20],0,null],["pill",[15,19,20],0,null],["plates",[15,6,40,3,10,0],0,null],["plug",[15,6,89,39],0,null],["spill",[0,15,19,20],0,null],["raise",[5,51,52,10],0,null],["practice",[15,5,1,34,3,19,41,10],0,null],["solve",[0,4,6,23,10],0,null],["apply",[25,153,6,29],0,null],["law",[6,68],0,null],["whether",[79,13,71,43],0,null],["goose",[39,116,0,10],0,null],["push",[15,118,7],0,null],["meat",[2,22,86,3],0,null],["fleet",[32,6,16,3],0,null],["sweet",[0,45,16,3],0,null],["seven",[0,13,23,48,14],0,null],["bread",[11,5,135,21],0,null],["paragraph",[15,1,5,25,39,5,1,50],0,null],["third",[60,64,21],0,null],["local",[6,26,34,127],0,null],["shall",[7,1,20],0,null],["divide",[21,19,23,8,21,10],0,null],["held",[37,13,6,21],0,null],["art",[47,3],0,null],["smart",[0,2,47,3],0,null],["hair",[37,126],0,null],["describe",[21,97,0,34,5,8,11,10],0,null],["property",[15,5,4,15,43,3,31],0,null],["cook",[34,94,9],0,null],["boss",[11,4,33],0,null],["floor",[32,6,151],0,null],["mine",[2,8,14,10],0,null],["either",[194,71,43],1,null],["lift",[6,19,32,3],0,null],["result",[5,97,52,89,6,3],0,null],["process",[15,5,26,41,13,33],0,null],["burn",[11,122,14],0,null],["fur",[32,122],0,null],["layer",[6,18,43],0,null],["hill",[37,19,20],0,null],["insect",[19,14,0,13,34,3],0,null],["safe",[0,40,32,10],0,null],["chart",[61,47,3],0,null],["cat",[34,1,3],0,null],["century",[41,13,14,195,150,5,31],1,null],["ahead",[25,37,135,21],0,null],["consider",[34,44,14,0,19,21,43],0,null],["type",[3,29,15,10],0,null],["forward",[32,75,45,193,21],0,null],["post",[15,26,0,3],0,null],["bit",[11,19,3],0,null],["improve",[19,2,15,5,73,23,10],0,null],["copy",[34,4,15,31],0,null],["limit",[6,19,2,19,3],0,null],["distant",[21,19,0,3,25,14,3],0,null],["silent",[0,8,6,48,14,3],0,null],["traffic",[3,5,1,124,19,34],0,null],["tall",[3,80,20],0,null],["engine",[13,14,120,19,14,10],0,null],["sand",[0,1,14,21],0,null],["throat",[60,5,65,3],0,null],["soil",[0,106,6],0,null],["patient",[15,40,180,55,3],0,null],["roll",[5,26,20],0,null],["liquid",[6,19,100,19,21],0,null],["solid",[0,4,6,19,21],0,null],["finger",[32,19,112,39,43],0,null],["industry",[19,14,21,150,0,3,5,31],0,null],["recent",[5,22,41,48,14,3],0,null],["public",[15,89,11,6,19,34],0,null],["fight",[32,115,3],0,null],["vapor",[23,40,15,146],0,null],["lie",[6,8,10],0,null],["supply",[0,150,153,6,29],0,null],["beat",[11,58,3],0,null],["rapid",[5,1,15,19,21],0,null],["excite",[97,187,8,3,10],1,null],["natural",[14,1,195,196,127],1,null],["noise",[14,106,52,10],0,null],["view",[23,197],1,null],["funny",[32,89,12,31],0,null],["sense",[0,13,14,0,10],0,null],["circle",[41,64,34,103,10],0,null],["square",[0,100,173],0,null],["rectangle",[5,13,34,3,1,112,39,103,10],0,null],["chair",[61,126],0,null],["percent",[15,43,41,13,14,3],0,null],["danger",[21,40,14,120,43],0,null],["entire",[97,14,3,155],0,null],["fruit",[32,5,198,3],0,null],["level",[6,13,23,160],0,null],["fairy",[32,126,31],0,null],["escape",[97,0,34,40,15,10],0,null],["soldier",[0,26,6,199,200],1,null],["electric",[97,6,13,34,3,5,19,34],0,null],["operate",[4,15,48,5,40,3,10],0,null],["rate",[5,40,3,10],0,null],["mate",[2,40,3,10],0,null],["stream",[0,3,5,58,2],0,null],["hurry",[37,89,38,31],0,null],["hurt",[37,122,3],0,null],["separate",[0,13,15,25,5,40,3,10],0,["/ˈsɛpəreɪt/ verb","/ˈsɛprət/ adjective"]],["cattle",[34,1,49,103,10],0,null],["difficult",[21,19,124,19,34,150,6,3],0,null],["gain",[39,51,14],0,null],["doctor",[21,4,34,3,146],0,null],["armor",[47,2,146],0,null],["please",[15,6,58,52,10],0,null],["sudden",[0,89,130,55],0,null],["protect",[15,5,44,3,13,34,3],0,null],["thunder",[60,89,14,21,43],0,null],["noon",[14,116,14],0,null],["crop",[34,5,4,15],0,null],["compare",[34,44,2,15,173],0,null],["depend",[21,97,15,13,14,21],0,null],["element",[13,6,97,2,48,14,3],0,null],["shelf",[7,13,6,32],0,null],["poison",[15,106,52,53],0,null],["student",[0,3,36,21,48,14,3],0,null],["pump",[15,89,2,15],0,null],["cart",[34,47,3],0,null],["party",[15,47,3,31],0,null],["fortune",[32,75,195,201,10],1,null],["hello",[37,13,20,26],0,null],["whose",[105,73,52,10],0,null],["yesterday",[82,13,0,3,43,21,18],0,null],["locate",[6,26,34,40,3,10],0,null],["tomorrow",[3,44,2,4,38,46],0,null],["ring",[5,19,107],0,null],["press",[15,5,13,33],0,null],["character",[42,1,5,25,34,3,43],0,null],["loose",[6,116,0,10],0,null],["tight",[3,115,3],0,null],["caught",[34,202,3],0,null],["hinge",[37,19,14,120,10],0,null],["period",[15,203,24,44,21],1,null],["needle",[14,16,21,103,10],0,null],["indicate",[19,14,21,19,34,40,3,10],0,null],["thread",[60,5,135,21],0,null],["radio",[5,40,21,24,26],0,null],["stitch",[0,3,19,145],0,null],["spoke",[0,15,26,9,10],0,null],["thief",[60,156,32],0,null],["atom",[1,3,44,2],0,null],["judge",[17,89,182],0,null],["human",[37,67,2,25,14],0,null],["borrow",[11,4,38,46],0,null],["history",[37,19,0,3,44,5,31],0,null],["lend",[6,13,14,21],0,null],["fence",[32,13,14,41,10],0,null],["expect",[97,27,15,13,34,3],0,null],["peak",[15,58,9],0,null],["bone",[11,26,14,10],0,null],["shore",[7,75,10],0,null],["rail",[5,51,6],0,null],["province",[15,5,4,23,19,14,41,10],0,null],["imagine",[19,2,1,120,19,14,10],0,null],["harbor",[37,47,11,146],0,null],["provide",[15,5,44,23,8,21,10],0,null],["scream",[0,34,5,58,2],0,null],["agree",[25,39,5,16],0,null],["shadow",[7,1,21,46],0,null],["thus",[71,89,0],0,null],["closet",[34,6,4,52,97,3],0,null],["gentle",[120,13,14,3,103,10],0,null],["brick",[11,5,19,57],0,null],["kick",[9,19,57],0,null],["kiss",[9,19,33],0,null],["woman",[45,204,2,25,14],1,null],["robot",[5,26,11,4,3],0,null],["captain",[34,1,15,3,86,19,14],0,null],["electricity",[97,6,13,34,3,5,19,41,19,3,31],0,null],["guess",[39,169,13,33],0,null],["magnetism",[2,1,39,14,48,3,19,52,205],1,null],["necessary",[14,13,41,48,33,91,5,31],1,null],["kinetic",[9,19,14,13,3,19,34],0,null],["sharp",[7,47,15],0,null],["theory",[60,97,102,5,31],0,null],["wing",[45,19,107],0,null],["camp",[34,1,2,15],0,null],["create",[34,5,22,40,3,10],0,null],["update",[89,15,21,40,3,10],0,null],["relate",[5,97,6,40,3,10],0,null],["ornate",[75,14,40,3,10],0,null],["debate",[21,97,11,40,3,10],0,null],["option",[4,15,180,53],0,null],["cap",[34,1,15],0,null],["bat",[11,1,3],0,null],["bats",[11,1,3,0],0,null],["freedom",[32,5,16,21,44,2],0,null],["rather",[5,1,71,43],0,null],["guest",[39,169,13,0,3],0,null],["corn",[34,75,14],0,null],["blame",[11,6,40,2,10],0,null],["worry",[45,78,38,31],0,null],["string",[0,3,5,19,107],0,null],["platform",[15,6,1,3,32,75,2],0,null],["garage",[39,25,5,35,206,10],0,null],["mirage",[2,70,5,35,206,10],1,null],["hospital",[37,4,0,15,19,3,127],0,null],["rub",[5,89,11],0,null],["ghost",[39,30,26,0,3],0,null],["dollar",[21,4,20,193],0,null],["detect",[21,97,3,13,34,3],0,null],["teenager",[3,16,14,40,120,43],0,null],["fear",[32,110],0,null],["juice",[17,198,41,10],0,null],["sight",[0,115,3],0,null],["factory",[32,1,34,3,146,31],0,null],["actor",[1,34,3,146],0,null],["habit",[37,1,11,19,3],0,null],["jungle",[17,89,112,39,103,10],0,null],["knock",[109,4,57],0,null],["chief",[61,156,32],0,null],["monster",[2,4,14,0,3,43],0,null],["clock",[34,6,4,57],0,null],["perfect",[15,81,32,13,34,3],0,["/ˈpɝfɛkt/ adjective","/pərˈfɛkt/ verb"]],["tie",[3,8,10],0,null],["thumb",[60,89,191],0,null],["comb",[34,26,191],1,null],["dumb",[21,89,191],0,null],["numb",[14,89,191],0,null],["plumb",[15,6,89,191],0,null],["bomb",[11,4,191],0,null],["crumb",[34,5,89,191],0,null],["unique",[67,14,24,207,10],0,null],["vacation",[23,40,34,40,180,53],0,null],["gun",[39,89,14],0,null],["bun",[11,89,14],0,null],["youth",[208,60],1,null],["allow",[25,20,87],0,null],["zebra",[28,22,11,5,25],0,null],["dead",[21,135,21],0,null],["elbow",[13,6,11,46],0,null],["spot",[0,15,4,3],0,null],["desert",[21,13,52,48,5,3],0,["/ˈdɛzərt/ sandy place","/dɪˈzɝt/ to abandon"]],["suit",[0,198,3],0,null],["honey",[37,78,14,54],0,null],["current",[34,209,48,14,3],0,null],["ignore",[19,39,14,75,10],0,null],["arrive",[25,38,8,23,10],0,null],["lesson",[6,13,33,53],0,null],["master",[2,1,0,3,43],0,null],["track",[3,5,1,57],0,null],["parent",[15,63,48,14,3],1,null],["pumpkin",[15,89,2,15,9,19,14],0,null],["division",[21,19,23,19,210,44,14],0,null],["queen",[100,16,14],0,null],["sheet",[7,16,3],0,null],["sheep",[7,16,15],0,null],["substance",[0,89,11,0,3,25,14,41,10],0,null],["soccer",[0,4,211,43],0,null],["favor",[32,40,23,146],0,null],["teacher",[3,58,61,43],0,null],["connect",[34,44,12,13,34,3],0,null],["umbrella",[89,2,11,5,13,20,25],0,null],["spend",[0,15,13,14,21],0,null],["chord",[42,75,21],0,null],["xylophone",[212,29,6,44,50,26,14,10],1,null],["xenon",[212,13,14,4,14],1,null],["fat",[32,1,3],0,null],["yearn",[82,128,14],0,null],["glad",[39,6,1,21],0,null],["zoo",[28,116],0,null],["original",[44,5,19,120,19,14,127],0,null],["apple",[1,153,103,10],0,null],["share",[7,173],0,null],["banana",[11,25,14,1,14,25],0,null],["station",[0,3,40,180,53],0,null],["cookie",[34,94,9,24,10],0,null],["dad",[21,1,21],0,null],["fad",[32,1,21],0,null],["diamond",[21,8,86,2,44,14,21],0,null],["elephant",[13,6,48,50,25,14,3],0,null],["charge",[61,47,120,10],0,null],["proper",[15,5,4,15,43],0,null],["bar",[11,47],0,null],["helmet",[37,13,6,2,97,3],0,null],["offer",[4,124,43],0,null],["segment",[0,13,39,2,48,14,3],0,null],["jacket",[17,1,57,97,3],0,null],["slave",[0,6,40,23,10],0,null],["kangaroo",[9,1,112,39,25,5,116],0,null],["duck",[21,89,57],0,null],["luck",[6,89,57],0,null],["muck",[2,89,57],0,null],["stuck",[0,3,89,57],0,null],["tuck",[3,89,57],0,null],["struck",[0,3,5,89,57],0,null],["buck",[11,89,57],0,null],["lion",[6,8,53],0,null],["instant",[19,14,0,3,25,14,3],0,null],["market",[2,47,9,97,3],0,null],["nectar",[14,13,34,3,193],0,null],["degree",[21,97,39,5,16],0,null],["orange",[66,5,178,14,120,10],1,null],["populate",[15,4,15,67,6,40,3,10],0,null],["pencil",[15,13,14,41,213],0,null],["chick",[61,19,57],0,null],["chicks",[61,19,57,0],0,null],["dear",[21,110],0,null],["rocket",[5,4,57,97,3],0,null],["enemy",[13,14,48,2,31],0,null],["sunshine",[0,89,14,7,8,14,10],0,null],["reply",[5,97,15,6,29],0,null],["ticket",[3,19,57,97,3],0,null],["tick",[3,19,57],0,null],["drink",[21,5,19,112,9],0,null],["unicorn",[67,14,70,34,75,14],0,null],["occur",[44,211,122],0,null],["victory",[23,19,34,3,44,5,31],0,null],["support",[0,150,153,75,3],0,null],["whisper",[79,19,0,15,43],0,null],["speech",[0,15,16,61],0,null],["nature",[14,40,125,111,10],1,null],["yogurt",[82,26,39,196,3],0,null],["range",[5,40,14,120,10],0,null],["zodiac",[28,26,21,24,1,34],0,null],["steam",[0,3,58,2],0,null],["anchor",[1,112,42,146],0,null],["motion",[2,26,180,53],0,null],["wrath",[96,1,60],1,null],["butterfly",[11,89,49,43,32,6,29],0,null],["carrot",[34,1,38,44,3],0,null],["dolphin",[21,4,6,50,19,14],0,null],["log",[6,4,39],0,null],["echo",[13,42,26],0,null],["meant",[2,135,14,3],0,null],["guitar",[39,169,19,3,47],0,null],["teeth",[3,16,60],0,null],["holiday",[37,4,6,19,21,18],0,null],["shell",[7,13,20],0,null],["neck",[14,13,57],0,null],["kiwi",[9,24,45,24],0,null],["lemon",[6,13,2,44,14],0,null],["noodle",[14,116,21,103,10],0,null],["cakes",[34,40,9,10,0],0,null],["cake",[34,40,9,10],0,null],["dance",[21,1,14,41,10],0,null],["grape",[39,5,40,15,10],0,null],["hat",[37,1,3],0,null],["hats",[37,1,3,0],0,null],["ice",[8,41,10],0,null],["jelly",[17,13,20,31],0,null],["kite",[9,8,3,10],0,null],["lamp",[6,1,2,15],0,null],["nest",[14,13,0,3],0,null],["huge",[37,67,120,10],0,null],["steel",[0,3,16,6],0,null],["bubble",[11,89,214,103,10],0,null],["rabbit",[5,1,214,19,3],0,null],["discuss",[21,19,0,34,89,33],0,null],["similar",[0,19,2,19,6,193],0,null],["guide",[39,169,8,21,10],0,null],["violet",[23,8,44,6,97,3],0,null],["experience",[97,27,15,203,24,48,14,41,10],1,null],["wolf",[45,204,6,32],1,null],["score",[0,34,75,10],0,null],["bought",[11,134,3],0,null],["led",[6,13,21],0,null],["pitch",[15,19,145],0,null],["coat",[34,65,3],0,null],["coats",[34,65,3,0],0,null],["mass",[2,1,33],0,null],["egg",[13,215],0,null],["card",[34,47,21],0,null],["band",[11,1,14,21],0,null],["goat",[39,65,3],0,null],["goats",[39,65,3,0],0,null],["rope",[5,26,15,10],0,null],["slip",[0,6,19,15],0,null],["win",[45,19,14],0,null],["chin",[61,19,14],0,null],["dream",[21,5,58,2],0,null],["evening",[22,23,10,14,19,107],0,null],["condition",[34,44,14,21,19,180,53],0,null],["moon",[2,116,14],0,null],["nose",[14,26,52,10],0,null],["tool",[3,116,6],0,null],["owl",[87,6],0,null],["total",[3,26,3,127],0,null],["pig",[15,19,39],0,null],["basic",[11,40,0,19,34],0,null],["smell",[0,2,13,20],0,null],["snake",[0,14,40,9,10],0,null],["nor",[14,75],0,null],["vase",[23,40,52,10],0,null],["continue",[34,44,14,3,19,14,67,10],1,null],["whale",[79,40,6,10],0,null],["sell",[0,13,20],0,null],["ant",[1,14,3],0,null],["success",[0,150,34,41,13,33],0,null],["ball",[11,80,20],0,null],["company",[34,78,2,15,25,14,31],0,null],["subtract",[0,150,11,3,5,1,34,3],0,null],["event",[97,23,13,14,3],0,null],["deal",[21,58,6],0,null],["gate",[39,40,3,10],0,null],["gates",[39,40,3,10,0],0,null],["hate",[37,40,3,10],0,null],["swim",[0,45,19,2],0,null],["term",[3,81,2],0,null],["ink",[19,112,9],0,null],["link",[6,19,112,9],0,null],["opposite",[4,153,44,52,19,3,10],0,null],["wife",[45,8,32,10],0,null],["shoe",[7,216],1,null],["shoulder",[7,26,169,6,21,43],0,null],["monkey",[2,78,112,9,54],0,null],["turkey",[3,122,9,54],0,null],["nut",[14,89,3],0,null],["invent",[19,14,23,13,14,3],0,null],["cotton",[34,4,49,44,14],0,null],["cot",[34,4,3],0,null],["born",[11,75,14],0,null],["determine",[21,97,3,81,2,19,14,10],0,null],["quart",[100,162,3],0,null],["nine",[14,8,14,10],0,null],["violin",[23,8,44,6,19,14],0,null],["truck",[3,5,89,57],0,null],["chance",[61,1,14,41,10],0,null],["gather",[39,1,71,43],0,null],["shop",[7,4,15],0,null],["throw",[60,5,46],0,null],["shine",[7,8,14,10],0,null],["column",[34,4,6,150,217],0,null],["autumn",[59,3,150,217],0,null],["molecule",[2,4,6,97,34,67,6,10],0,null],["select",[0,97,6,13,34,3],0,null],["wrong",[96,4,107],0,null],["gray",[39,5,18],0,null],["repeat",[5,97,15,58,3],0,null],["require",[5,97,100,155],0,null],["broad",[11,5,66,86,21],0,null],["prepare",[15,5,97,15,173],0,null],["salt",[0,80,6,3],0,null],["plural",[15,6,218,127],1,null],["anger",[1,112,39,43],0,null],["claim",[34,6,51,2],0,null],["continent",[34,4,14,3,19,14,48,14,3],0,null],["catfish",[34,1,3,32,19,7],0,null],["cause",[34,59,52,10],0,null],["chiefly",[61,156,32,6,31],0,null],["donkey",[21,4,112,9,54],0,null],["eleven",[97,6,13,23,48,14],0,null],["energy",[13,14,43,120,31],0,null],["exactly",[97,138,1,34,3,6,31],1,null],["excuse",[97,27,34,67,52,10],0,["/ɪkˈskjuz/ verb","/ɪkˈskjus/ noun"]],["express",[97,27,15,5,13,33],0,null],["fifteen",[32,19,32,3,16,14],0,null],["fifty",[32,19,32,3,31],0,null],["foot",[32,94,3],0,null],["fourteen",[32,142,3,16,14],0,null],["freeze",[32,5,16,28,10],0,null],["future",[32,67,125,111,10],1,null],["general",[120,13,14,43,127],0,null],["gift",[39,19,32,3],0,null],["hall",[37,80,20],0,null],["heavy",[37,135,23,31],0,null],["herself",[37,81,0,13,6,32],0,null],["hunt",[37,89,14,3],0,null],["increase",[19,14,34,5,58,0,10],0,["/ɪnˈkris/ verb","/ˈɪnkris/ noun (stress only)"]],["indeed",[19,14,21,16,21],0,null],["individual",[19,14,21,19,23,19,199,36,127],1,null],["inform",[19,14,32,75,2],0,null],["information",[19,14,32,146,2,40,180,53],0,null],["brother",[11,5,78,71,43],0,null],["boot",[11,116,3],0,null],["ox",[4,27],0,null],["mat",[2,1,3],0,null],["matt",[2,1,49],0,null],["ram",[5,1,2],0,null],["slam",[0,6,1,2],0,null],["dam",[21,1,2],0,null],["gram",[39,5,1,2],0,null],["ham",[37,1,2],0,null],["rat",[5,1,3],0,null],["mad",[2,1,21],0,null],["had",[37,1,21],0,null],["is",[19,52],1,null],["rid",[5,19,21],0,null],["skid",[0,9,19,21],0,null],["slid",[0,6,19,21],0,null],["grid",[39,5,19,21],0,null],["mitt",[2,19,49],0,null],["or",[75],0,null],["pie",[15,8,10],0,null],["soar",[0,181],0,null],["roar",[5,181],0,null],["oar",[181],0,null],["sack",[0,1,57],0,null],["sacks",[0,1,57,0],0,null],["a",[25],0,null],["sick",[0,19,57],0,null],["lick",[6,19,57],0,null],["licks",[6,19,57,0],0,null],["rack",[5,1,57],0,null],["stack",[0,3,1,57],0,null],["tack",[3,1,57],0,null],["mom",[2,4,2],0,null],["rod",[5,4,21],0,null],["sock",[0,4,57],0,null],["socks",[0,4,57,0],0,null],["dock",[21,4,57],0,null],["fan",[32,1,14],0,null],["ban",[11,1,14],0,null],["fin",[32,19,14],0,null],["pin",[15,19,14],0,null],["tin",[3,19,14],0,null],["grin",[39,5,19,14],0,null],["bin",[11,19,14],0,null],["bag",[11,1,39],0,null],["rag",[5,1,39],0,null],["bus",[11,89,0],0,null],["candy",[34,1,14,21,31],0,null],["cup",[34,89,15],0,null],["kid",[9,19,21],0,null],["toy",[3,117],0,null],["toys",[3,117,52],0,null],["flag",[32,6,1,39],0,null],["lag",[6,1,39],0,null],["nag",[14,1,39],0,null],["fork",[32,75,9],0,null],["spoon",[0,15,116,14],0,null],["shirt",[7,64,3],0,null],["dirt",[21,64,3],0,null],["pants",[15,1,14,3,0],0,null],["desk",[21,13,0,9],0,null],["paint",[15,51,14,3],0,null],["glue",[39,6,36,10],0,null],["frog",[32,5,4,39],0,null],["bake",[11,40,9,10],0,null],["nurse",[14,122,0,10],0,null],["purse",[15,122,0,10],0,null],["hammer",[37,1,56,43],0,null],["trash",[3,5,1,7],0,null],["flash",[32,6,1,7],0,null],["splash",[0,15,6,1,7],0,null],["smash",[0,2,1,7],0,null],["chips",[61,19,15,0],0,null],["barn",[11,47,14],0,null],["dare",[21,173],0,null],["tired",[3,8,219,21],0,null],["taste",[3,40,0,3,10],0,null],["chip",[61,19,15],0,null],["pizza",[15,24,220,221,25],1,null],["mouse",[2,90,0,10],0,null],["hose",[37,26,52,10],0,null],["knife",[109,8,32,10],0,null],["bridge",[11,5,19,182],0,null],["cousin",[34,131,52,19,14],0,null],["peach",[15,58,61],0,null],["purple",[15,122,15,103,10],0,null],["threw",[60,5,62],0,null],["pillow",[15,19,20,46],0,null],["cereal",[41,97,5,22,127],0,null],["puzzle",[15,89,222,103,10],0,null],["bug",[11,89,39],0,null],["bugs",[11,89,39,52],0,null],["rug",[5,89,39],0,null],["dug",[21,89,39],0,null],["lip",[6,19,15],0,null],["fog",[32,4,39],0,null],["pen",[15,13,14],0,null],["jam",[17,1,2],0,null],["lamb",[6,1,191],0,null],["tram",[3,5,1,2],0,null],["van",[23,1,14],0,null],["zip",[28,19,15],0,null],["hug",[37,89,39],0,null],["mug",[2,89,39],0,null],["shrug",[7,5,89,39],0,null],["snug",[0,14,89,39],0,null],["tug",[3,89,39],0,null],["jug",[17,89,39],0,null],["thrill",[60,5,19,20],0,null],["nod",[14,4,21],0,null],["mop",[2,4,15],0,null],["cop",[34,4,15],0,null],["cops",[34,4,15,0],0,null],["pod",[15,4,21],0,null],["cod",[34,4,21],0,null],["tip",[3,19,15],0,null],["sob",[0,4,11],0,null],["tag",[3,1,39],0,null],["wag",[45,1,39],0,null],["nap",[14,1,15],0,null],["sip",[0,19,15],0,null],["pop",[15,4,15],0,null],["mud",[2,89,21],0,null],["sunday",[0,89,14,21,18],0,null],["monday",[2,78,14,21,18],0,null],["friday",[32,5,8,21,18],0,null],["cherry",[61,13,38,31],0,null],["snack",[0,14,1,57],0,null],["shrimp",[7,5,19,2,15],0,null],["proud",[15,5,90,21],0,null],["smoke",[0,2,26,9,10],0,null],["chase",[61,40,0,10],0,null],["chore",[61,75,10],0,null],["peanut",[15,58,14,89,3],0,null],["broom",[11,5,116,2],0,null],["shower",[7,87,43],0,null],["tomato",[3,44,2,40,3,26],0,null],["poetry",[15,26,97,3,5,31],0,null],["snail",[0,14,51,6],0,null],["trail",[3,5,51,6],0,null],["prevail",[15,5,97,23,51,6],0,null],["detail",[21,97,3,51,6],0,null],["sunny",[0,89,12,31],0,null],["cloudy",[34,6,90,21,31],0,null],["grain",[39,5,51,14],0,null],["count",[34,90,14,3],0,null],["penny",[15,13,12,31],0,null],["peace",[15,58,41,10],0,null],["flame",[32,6,40,2,10],0,null],["frame",[32,5,40,2,10],0,null],["brave",[11,5,40,23,10],0,null],["stove",[0,3,26,23,10],0,null],["marble",[2,47,11,103,10],0,null],["profit",[15,5,4,32,19,3],0,null],["plunge",[15,6,89,14,120,10],0,null],["mingle",[2,19,112,39,103,10],0,null],["garment",[39,47,2,48,14,3],0,null],["channel",[61,1,12,160],0,null],["whistle",[79,19,0,159,103,10],0,null],["trumpet",[3,5,89,2,15,97,3],0,null],["crystal",[34,5,172,0,3,127],0,null],["raw",[5,68],0,null],["peg",[15,13,39],0,null],["dip",[21,19,15],0,null],["hem",[37,13,2],0,null],["gap",[39,1,15],0,null],["leap",[6,58,15],0,null],["bean",[11,58,14],0,null],["crab",[34,5,1,11],0,null],["fist",[32,19,0,3],0,null],["dove",[21,78,23,10],0,["/dʌv/ the bird","/doʊv/ past of dive"]],["pool",[15,116,6],0,null],["rake",[5,40,9,10],0,null],["claw",[34,6,68],0,null],["film",[32,19,6,2],0,null],["hood",[37,94,21],0,null],["den",[21,13,14],0,null],["hum",[37,89,2],0,null],["sag",[0,1,39],0,null],["snag",[0,14,1,39],0,null],["wig",[45,19,39],0,null],["pub",[15,89,11],0,null],["mesh",[2,13,7],0,null],["scan",[0,34,1,14],0,null],["dump",[21,89,2,15],0,null],["arch",[47,61],0,null],["glow",[39,6,46],0,null],["blaze",[11,6,40,28,10],0,null],["clamp",[34,6,1,2,15],0,null],["clam",[34,6,1,2],0,null],["flute",[32,6,36,3,10],0,null],["grind",[39,5,8,14,21],0,null],["plank",[15,6,1,112,9],0,null],["splint",[0,15,6,19,14,3],0,null],["bronze",[11,5,4,14,28,10],0,null],["clause",[34,6,59,52,10],0,null],["humble",[37,89,2,11,103,10],0,null],["sprint",[0,15,5,19,14,3],0,null],["blanket",[11,6,1,112,9,97,3],0,null],["stumble",[0,3,89,2,11,103,10],0,null],["shimmer",[7,19,56,43],0,null],["crackle",[34,5,1,57,103,10],0,null],["crack",[34,5,1,57],0,null],["button",[11,89,49,44,14],0,null],["crayon",[34,5,18,4,14],0,null],["feather",[32,135,71,43],0,null],["mitten",[2,19,49,48,14],0,null],["pocket",[15,4,57,97,3],0,null],["zipper",[28,19,153,43],0,null],["mirror",[2,19,38,146],0,null],["ceiling",[41,22,69,6,19,107],0,null],["roof",[5,116,32],0,null],["leaf",[6,22,86,32],0,null],["tiger",[3,8,39,43],0,null],["turtle",[3,122,3,103,10],0,null],["spider",[0,15,8,21,43],0,null],["strawberry",[0,3,5,68,11,13,38,31],0,null],["watermelon",[45,80,3,43,2,13,6,44,14],0,null],["vegetable",[23,13,223,3,25,11,103,10],0,null],["potato",[15,44,3,40,3,26],0,null],["doll",[21,4,20],0,null],["scissors",[174,19,224,146,52],0,null],["brush",[11,5,89,7],0,null],["rush",[5,89,7],0,null],["computer",[34,44,2,15,67,3,43],0,null],["library",[6,8,11,5,63,31],1,null],["firefighter",[32,8,219,32,115,3,43],0,null],["fix",[32,19,27],0,null],["narrow",[14,1,38,46],0,null],["weak",[45,58,9],0,null],["ugly",[89,39,6,31],0,null],["sink",[0,19,112,9],0,null],["pink",[15,19,112,9],0,null],["shrink",[7,5,19,112,9],0,null],["stink",[0,3,19,112,9],0,null],["wink",[45,19,112,9],0,null],["august",[59,39,150,0,3],0,["/ˈɔgəst/ the month","/ɔˈgʌst/ grand"]],["audio",[59,21,24,26],0,null],["author",[59,60,146],0,null],["pause",[15,59,52,10],0,null],["aunt",[121,14,3],1,null],["reign",[5,225,183],0,null],["veil",[23,225,6],0,null],["freight",[32,5,176,3],1,null],["obey",[44,11,76],1,null],["survey",[0,150,5,23,76],1,null],["grey",[39,5,76],1,null],["gym",[120,172,2],1,null],["magic",[2,1,120,19,34],0,null],["psychology",[226,29,42,4,6,44,120,31],0,null],["calf",[34,1,154],0,null],["behalf",[11,97,37,1,154],0,null],["fox",[32,4,27],0,null],["chef",[164,13,32],1,null],["beige",[11,225,206,10],1,null],["chaos",[42,40,4,0],1,null],["cone",[34,26,14,10],0,null],["fade",[32,40,21,10],0,null],["float",[32,6,65,3],0,null],["globe",[39,6,26,11,10],0,null],["hero",[37,22,5,26],0,null],["joke",[17,26,9,10],0,null],["phone",[50,26,14,10],0,null],["same",[0,40,2,10],0,null],["skate",[0,9,40,3,10],0,null],["toast",[3,65,0,3],0,null],["bike",[11,8,9,10],0,null],["cube",[34,67,11,10],0,null],["cute",[34,67,3,10],0,null],["mule",[2,67,6,10],0,null],["pride",[15,5,8,21,10],0,null],["slide",[0,6,8,21,10],0,null],["speak",[0,15,58,9],0,null],["spine",[0,15,8,14,10],0,null],["theme",[60,22,2,10],0,null],["tune",[3,36,14,10],0,null],["apples",[1,153,103,10,52],0,null],["arms",[47,2,52],0,null],["arm",[47,2],0,null],["balls",[11,80,20,52],0,null],["bees",[11,16,52],0,null],["birds",[11,64,21,52],0,null],["books",[11,94,9,0],0,null],["cows",[34,87,52],0,null],["dogs",[21,4,39,52],0,null],["ducks",[21,89,57,0],0,null],["eggs",[13,215,52],0,null],["eyes",[132,133,10,52],1,null],["fingers",[32,19,112,39,43,52],0,null],["kids",[9,19,21,52],0,null],["legs",[6,13,39,52],0,null],["nuts",[14,89,3,0],0,null],["teams",[3,58,2,52],0,null],["toes",[3,101,52],0,null],["cave",[34,40,23,10],0,null],["dive",[21,8,23,10],0,null],["glove",[39,6,78,23,10],0,null],["grave",[39,5,40,23,10],0,null],["hive",[37,8,23,10],0,null],["pave",[15,40,23,10],0,null],["shove",[7,78,23,10],0,null],["strive",[0,3,5,8,23,10],0,null],["thrive",[60,5,8,23,10],0,null],["bead",[11,58,21],0,null],["bore",[11,75,10],0,null],["core",[34,75,10],0,null],["dim",[21,19,2],0,null],["greed",[39,5,16,21],0,null],["grim",[39,5,19,2],0,null],["moat",[2,65,3],0,null],["quote",[100,26,3,10],0,null],["reed",[5,16,21],0,null],["skim",[0,9,19,2],0,null],["slim",[0,6,19,2],0,null],["sold",[0,26,6,21],0,null],["sore",[0,75,10],0,null],["trim",[3,5,19,2],0,null],["vote",[23,26,3,10],0,null],["weed",[45,16,21],0,null],["avatar",[1,23,25,3,47],0,null],["cheers",[61,227,52],0,null],["deer",[21,227],0,null],["chop",[61,4,15],0,null],["dears",[21,110,52],0,null],["drop",[21,5,4,15],0,null],["fears",[32,110,52],0,null],["flop",[32,6,4,15],0,null],["gears",[39,110,52],0,null],["jar",[17,47],0,null],["prop",[15,5,4,15],0,null],["scar",[0,34,47],0,null],["swap",[0,45,35,15],0,null],["tears",[3,110,52],0,["/tɪrz/ from crying","/tɛrz/ rips"]],["years",[82,110,52],0,null],["cheer",[61,227],0,null],["clan",[34,6,1,14],0,null],["cog",[34,4,39],0,null],["cope",[34,26,15,10],0,null],["dope",[21,26,15,10],0,null],["fuss",[32,89,33],0,null],["gear",[39,110],0,null],["mope",[2,26,15,10],0,null],["peer",[15,227],0,null],["plus",[15,6,89,0],0,null],["scope",[0,34,26,15,10],0,null],["slope",[0,6,26,15,10],0,null],["smog",[0,2,4,39],0,null],["steer",[0,3,227],0,null],["telescope",[3,13,6,48,0,34,26,15,10],0,null],["bark",[11,47,9],0,null],["beep",[11,16,15],0,null],["bid",[11,19,21],0,null],["chat",[61,1,3],0,null],["creep",[34,5,16,15],0,null],["drops",[21,5,4,15,0],0,null],["flops",[32,6,4,15,0],0,null],["grit",[39,5,19,3],0,null],["hops",[37,4,15,0],0,null],["lit",[6,19,3],0,null],["peep",[15,16,15],0,null],["pit",[15,19,3],0,null],["props",[15,5,4,15,0],0,null],["shark",[7,47,9],0,null],["shops",[7,4,15,0],0,null],["spark",[0,15,47,9],0,null],["split",[0,15,6,19,3],0,null],["stops",[0,3,4,15,0],0,null],["wit",[45,19,3],0,null],["jars",[17,47,52],0,null],["mars",[2,47,52],0,null],["scars",[0,34,47,52],0,null],["alarm",[25,6,47,2],0,null],["bakes",[11,40,9,10,0],0,null],["beach",[11,58,61],0,null],["charm",[61,47,2],0,null],["clip",[34,6,19,15],0,null],["curl",[34,122,6],0,null],["disarm",[21,19,0,47,2],0,null],["flip",[32,6,19,15],0,null],["grip",[39,5,19,15],0,null],["harm",[37,47,2],0,null],["hip",[37,19,15],0,null],["shoes",[7,216,52],1,null],["songs",[0,4,107,52],0,null],["takes",[3,40,9,10,0],0,null],["twirl",[3,45,64,6],0,null],["wakes",[45,40,9,10,0],0,null],["whip",[79,19,15],0,null],["whirl",[79,64,6],0,null],["swirl",[0,45,64,6],0,null],["bet",[11,13,3],0,null],["brain",[11,5,51,14],0,null],["chain",[61,51,14],0,null],["clue",[34,6,36,10],0,null],["dome",[21,26,2,10],0,null],["dots",[21,4,3,0],0,null],["drain",[21,5,51,14],0,null],["flew",[32,6,62],0,null],["jet",[17,13,3],0,null],["knots",[109,4,3,0],0,null],["net",[14,13,3],0,null],["pain",[15,51,14],0,null],["pet",[15,13,3],0,null],["you",[82,228],1,null],["frogs",[32,5,4,39,52],0,null],["games",[39,40,2,10,52],0,null],["hands",[37,1,14,21,52],0,null],["rabbits",[5,1,214,19,3,0],0,null],["rams",[5,1,2,52],0,null],["rip",[5,19,15],0,null],["rules",[5,36,6,10,52],0,null],["spots",[0,15,4,3,0],0,null],["bent",[11,13,14,3],0,null],["chose",[61,26,52,10],0,null],["clown",[34,6,87,14],0,null],["code",[34,26,21,10],0,null],["crown",[34,5,87,14],0,null],["fed",[32,13,21],0,null],["frown",[32,5,87,14],0,null],["hen",[37,13,14],0,null],["lent",[6,13,14,3],0,null],["load",[6,65,21],0,null],["mode",[2,26,21,10],0,null],["node",[14,26,21,10],0,null],["rent",[5,13,14,3],0,null],["shed",[7,13,21],0,null],["tent",[3,13,14,3],0,null],["toad",[3,65,21],0,null],["vent",[23,13,14,3],0,null],["bricks",[11,5,19,57,0],0,null],["care",[34,173],0,null],["cell",[41,13,20],0,null],["dig",[21,19,39],0,null],["spent",[0,15,13,14,3],0,null],["stare",[0,3,173],0,null],["sticks",[0,3,19,57,0],0,null],["getting",[39,13,49,19,107],0,null],["eating",[22,86,3,19,107],0,null],["belief",[11,48,6,156,32],0,null],["betting",[11,13,49,19,107],0,null],["brief",[11,5,156,32],0,null],["cheating",[61,58,3,19,107],0,null],["flee",[32,6,16],0,null],["glee",[39,6,16],0,null],["greeting",[39,5,16,3,19,107],0,null],["grief",[39,5,156,32],0,null],["hugs",[37,89,39,52],0,null],["letting",[6,13,49,19,107],0,null],["meeting",[2,16,3,19,107],0,null],["petting",[15,13,49,19,107],0,null],["setting",[0,13,49,19,107],0,null],["shrugs",[7,5,89,39,52],0,null],["fishing",[32,19,7,19,107],0,null],["tub",[3,89,11],0,null],["but",[11,89,3],0,null],["bite",[11,8,3,10],0,null],["let's",[6,13,3,229,0],0,null],["cub",[34,89,11],0,null],["finishing",[32,19,14,19,7,19,107],0,null],["flight",[32,6,115,3],0,null],["gets",[39,13,3,0],0,null],["grub",[39,5,89,11],0,null],["gut",[39,89,3],0,null],["hub",[37,89,11],0,null],["hut",[37,89,3],0,null],["jets",[17,13,3,0],0,null],["pets",[15,13,3,0],0,null],["scrub",[0,34,5,89,11],0,null],["sets",[0,13,3,0],0,null],["shut",[7,89,3],0,null],["vanishing",[23,1,14,19,7,19,107],0,null],["wishing",[45,19,7,19,107],0,null],["sitting",[0,19,49,19,107],0,null],["it's",[19,3,229,0],0,null],["I'd",[77,229,21],0,null],["I'll",[77,229,20],0,null],["I'm",[77,229,2],0,null],["I've",[77,229,23,10],0,null],["isn't",[19,52,14,229,3],0,null],["aren't",[47,48,14,229,3],0,null],["can't",[34,1,14,229,3],0,null],["couldn't",[34,92,93,21,14,229,3],1,null],["didn't",[21,19,21,14,229,3],0,null],["doesn't",[21,230,52,14,229,3],1,null],["don't",[21,26,14,229,3],0,null],["hadn't",[37,1,21,14,229,3],0,null],["hasn't",[37,1,52,14,229,3],0,null],["haven't",[37,1,23,48,14,229,3],0,null],["won't",[45,26,14,229,3],1,null],["bend",[11,13,14,21],0,null],["bikes",[11,8,9,10,0],0,null],["fitting",[32,19,49,19,107],0,null],["hikes",[37,8,9,10,0],0,null],["hitting",[37,19,49,19,107],0,null],["pretend",[15,5,97,3,13,14,21],0,null],["splitting",[0,15,6,19,49,19,107],0,null],["tend",[3,13,14,21],0,null],["sleeping",[0,6,16,15,19,107],0,null],["dime",[21,8,2,10],0,null],["alive",[25,6,8,23,10],0,null],["balk",[11,140,9],0,null],["bare",[11,173],0,null],["chalk",[61,140,9],0,null],["crime",[34,5,8,2,10],0,null],["ditch",[21,19,145],0,null],["keeping",[9,16,15,19,107],0,null],["leaping",[6,58,15,19,107],0,null],["lime",[6,8,2,10],0,null],["prime",[15,5,8,2,10],0,null],["slime",[0,6,8,2,10],0,null],["stalk",[0,3,140,9],0,null],["sweeping",[0,45,16,15,19,107],0,null],["switch",[0,45,19,145],0,null],["stopping",[0,3,4,153,19,107],0,null],["hunting",[37,89,14,3,19,107],0,null],["bay",[11,18],0,null],["bless",[11,6,13,33],0,null],["blind",[11,6,8,14,21],0,null],["grunt",[39,5,89,14,3],0,null],["guard",[39,169,47,21],1,null],["hay",[37,18],0,null],["mess",[2,13,33],0,null],["purr",[15,209],0,null],["screen",[0,34,5,16,14],0,null],["smother",[0,2,78,71,43],0,null],["stir",[0,3,64],0,null],["destroy",[21,97,0,3,5,117],0,null],["cab",[34,1,11],0,null],["lab",[6,1,11],0,null],["tab",[3,1,11],0,null],["lap",[6,1,15],0,null],["rap",[5,1,15],0,null],["tap",[3,1,15],0,null],["yap",[82,1,15],0,null],["zap",[28,1,15],0,null],["yam",[82,1,2],0,null],["wax",[45,1,27],0,null],["beg",[11,13,39],0,null],["vet",[23,13,3],0,null],["web",[45,13,11],0,null],["bib",[11,19,11],0,null],["rib",[5,19,11],0,null],["jig",[17,19,39],0,null],["rim",[5,19,2],0,null],["kit",[9,19,3],0,null],["bob",[11,4,11],0,null],["cob",[34,4,11],0,null],["sub",[0,89,11],0,null],["bud",[11,89,21],0,null],["gum",[39,89,2],0,null],["sum",[0,89,2],0,null],["yum",[82,89,2],0,null],["pup",[15,89,15],0,null],["puff",[15,89,124],0,null],["cuff",[34,89,124],0,null],["huff",[37,89,124],0,null],["stuff",[0,3,89,124],0,null],["fluff",[32,6,89,124],0,null],["sniff",[0,14,19,124],0,null],["cliff",[34,6,19,124],0,null],["stiff",[0,3,19,124],0,null],["yell",[82,13,20],0,null],["dull",[21,89,20],0,null],["gull",[39,89,20],0,null],["drill",[21,5,19,20],0,null],["chess",[61,13,33],0,null],["buzz",[11,89,222],0,null],["fizz",[32,19,222],0,null],["jazz",[17,1,222],0,null],["quack",[100,1,57],0,null],["deck",[21,13,57],0,null],["peck",[15,13,57],0,null],["speck",[0,15,13,57],0,null],["flock",[32,6,4,57],0,null],["cluck",[34,6,89,57],0,null],["pluck",[15,6,89,57],0,null],["shin",[7,19,14],0,null],["cash",[34,1,7],0,null],["dash",[21,1,7],0,null],["mash",[2,1,7],0,null],["rash",[5,1,7],0,null],["blush",[11,6,89,7],0,null],["crush",[34,5,89,7],0,null],["hush",[37,89,7],0,null],["mush",[2,89,7],0,null],["chest",[61,13,0,3],0,null],["champ",[61,1,2,15],0,null],["chimp",[61,19,2,15],0,null],["lunch",[6,89,14,61],0,null],["bunch",[11,89,14,61],0,null],["munch",[2,89,14,61],0,null],["crunch",[34,5,89,14,61],0,null],["pinch",[15,19,14,61],0,null],["bench",[11,13,14,61],0,null],["patch",[15,1,145],0,null],["latch",[6,1,145],0,null],["fetch",[32,13,145],0,null],["sketch",[0,9,13,145],0,null],["witch",[45,19,145],0,null],["crutch",[34,5,89,145],0,null],["thud",[60,89,21],0,null],["thump",[60,89,2,15],0,null],["fifth",[32,19,32,60],0,null],["sixth",[0,19,27,60],0,null],["tenth",[3,13,14,60],0,null],["bang",[11,1,107],0,null],["hang",[37,1,107],0,null],["rang",[5,1,107],0,null],["sang",[0,1,107],0,null],["fang",[32,1,107],0,null],["swing",[0,45,19,107],0,null],["sting",[0,3,19,107],0,null],["cling",[34,6,19,107],0,null],["hung",[37,89,107],0,null],["rung",[5,89,107],0,null],["lung",[6,89,107],0,null],["sung",[0,89,107],0,null],["swung",[0,45,89,107],0,null],["stung",[0,3,89,107],0,null],["tank",[3,1,112,9],0,null],["sank",[0,1,112,9],0,null],["drank",[21,5,1,112,9],0,null],["blank",[11,6,1,112,9],0,null],["bunk",[11,89,112,9],0,null],["junk",[17,89,112,9],0,null],["skunk",[0,9,89,112,9],0,null],["trunk",[3,5,89,112,9],0,null],["chunk",[61,89,112,9],0,null],["dunk",[21,89,112,9],0,null],["grab",[39,5,1,11],0,null],["slug",[0,6,89,39],0,null],["plum",[15,6,89,2],0,null],["clap",[34,6,1,15],0,null],["crib",[34,5,19,11],0,null],["drip",[21,5,19,15],0,null],["drum",[21,5,89,2],0,null],["spin",[0,15,19,14],0,null],["swam",[0,45,1,2],0,null],["skip",[0,9,19,15],0,null],["snap",[0,14,1,15],0,null],["snip",[0,14,19,15],0,null],["trap",[3,5,1,15],0,null],["twin",[3,45,19,14],0,null],["strap",[0,3,5,1,15],0,null],["strip",[0,3,5,19,15],0,null],["scrap",[0,34,5,1,15],0,null],["flap",[32,6,1,15],0,null],["brag",[11,5,1,39],0,null],["sled",[0,6,13,21],0,null],["stem",[0,3,13,2],0,null],["plop",[15,6,4,15],0,null],["blob",[11,6,4,11],0,null],["twig",[3,45,19,39],0,null],["stub",[0,3,89,11],0,null],["drag",[21,5,1,39],0,null],["blend",[11,6,13,14,21],0,null],["pond",[15,4,14,21],0,null],["mint",[2,19,14,3],0,null],["hint",[37,19,14,3],0,null],["dent",[21,13,14,3],0,null],["belt",[11,13,6,3],0,null],["felt",[32,13,6,3],0,null],["melt",[2,13,6,3],0,null],["silk",[0,19,6,9],0,null],["raft",[5,1,32,3],0,null],["craft",[34,5,1,32,3],0,null],["vest",[23,13,0,3],0,null],["mist",[2,19,0,3],0,null],["dust",[21,89,0,3],0,null],["rust",[5,89,0,3],0,null],["trust",[3,5,89,0,3],0,null],["crust",[34,5,89,0,3],0,null],["bump",[11,89,2,15],0,null],["lump",[6,89,2,15],0,null],["stump",[0,3,89,2,15],0,null],["damp",[21,1,2,15],0,null],["ramp",[5,1,2,15],0,null],["stamp",[0,3,1,2,15],0,null],["limp",[6,19,2,15],0,null],["mask",[2,1,0,9],0,null],["tusk",[3,89,0,9],0,null],["yelp",[82,13,6,15],0,null],["gulp",[39,89,6,15],0,null],["cape",[34,40,15,10],0,null],["tape",[3,40,15,10],0,null],["grade",[39,5,40,21,10],0,null],["shade",[7,40,21,10],0,null],["lane",[6,40,14,10],0,null],["cane",[34,40,14,10],0,null],["lace",[6,40,41,10],0,null],["cage",[34,40,120,10],0,null],["stage",[0,3,40,120,10],0,null],["hike",[37,8,9,10],0,null],["pine",[15,8,14,10],0,null],["vine",[23,8,14,10],0,null],["hide",[37,8,21,10],0,null],["bride",[11,5,8,21,10],0,null],["tide",[3,8,21,10],0,null],["prize",[15,5,8,28,10],0,null],["size",[0,8,28,10],0,null],["nice",[14,8,41,10],0,null],["rice",[5,8,41,10],0,null],["mice",[2,8,41,10],0,null],["slice",[0,6,8,41,10],0,null],["dice",[21,8,41,10],0,null],["pile",[15,8,6,10],0,null],["tile",[3,8,6,10],0,null],["wipe",[45,8,15,10],0,null],["pipe",[15,8,15,10],0,null],["ripe",[5,8,15,10],0,null],["pole",[15,26,6,10],0,null],["mole",[2,26,6,10],0,null],["poke",[15,26,9,10],0,null],["woke",[45,26,9,10],0,null],["robe",[5,26,11,10],0,null],["drove",[21,5,26,23,10],0,null],["froze",[32,5,26,28,10],0,null],["tray",[3,5,18],0,null],["spray",[0,15,5,18],0,null],["sway",[0,45,18],0,null],["cheek",[61,16,9],0,null],["beef",[11,16,32],0,null],["jeep",[17,16,15],0,null],["jeans",[17,58,14,52],0,null],["soap",[0,65,15],0,null],["loaf",[6,65,32],0,null],["foam",[32,65,2],0,null],["coach",[34,65,61],0,null],["roast",[5,65,0,3],0,null],["sigh",[0,115],0,null],["fright",[32,5,115,3],0,null],["shy",[7,29],0,null],["spy",[0,15,29],0,null],["hook",[37,94,9],0,null],["shook",[7,94,9],0,null],["wool",[45,94,6],0,null],["growl",[39,5,87,6],0,null],["howl",[37,87,6],0,null],["boil",[11,106,6],0,null],["coin",[34,106,14],0,null],["spoil",[0,15,106,6],0,null],["chew",[61,62],0,null],["blew",[11,6,62],0,null],["stew",[0,3,62],0,null],["yarn",[82,47,14],0,null],["march",[2,47,61],0,null],["horn",[37,75,14],0,null],["torn",[3,75,14],0,null],["cork",[34,75,9],0,null],["pork",[15,75,9],0,null],["stork",[0,3,75,9],0,null],["storm",[0,3,75,2],0,null],["sport",[0,15,75,3],0,null],["fort",[32,75,3],0,null],["porch",[15,75,61],0,null],["wore",[45,75,10],0,null],["snore",[0,14,75,10],0,null],["fern",[32,81,14],0,null],["herd",[37,81,21],0,null],["skirt",[0,9,64,3],0,null],["birth",[11,64,60],0,null],["church",[61,122,61],0,null],["surf",[0,122,32],0,null],["burst",[11,122,0,3],0,null],["stairs",[0,3,126,52],0,null],["scare",[0,34,173],0,null],["fancy",[32,1,14,41,31],0,null],["circus",[41,64,34,150,0],0,null],["gem",[120,13,2],0,null],["germ",[120,81,2],0,null],["giant",[120,8,25,14,3],0,null],["ginger",[120,19,14,120,43],0,null],["giraffe",[120,70,5,1,124,10],0,null],["knit",[109,19,3],0,null],["knob",[109,4,11],0,null],["knight",[109,115,3],0,null],["wrap",[96,1,15],0,null],["wrist",[96,19,0,3],0,null],["wreck",[96,13,57],0,null],["limb",[6,19,191],0,null],["photo",[50,26,3,26],0,null],["graph",[39,5,1,50],0,null],["trophy",[3,5,26,50,31],0,null],["alphabet",[1,6,50,25,11,13,3],0,null],["candle",[34,1,14,21,103,10],0,null],["puddle",[15,89,130,103,10],0,null],["bottle",[11,4,49,103,10],0,null],["giggle",[39,19,215,103,10],0,null],["cable",[34,40,11,103,10],0,null],["maple",[2,40,15,103,10],0,null],["tickle",[3,19,57,103,10],0,null],["pickle",[15,19,57,103,10],0,null],["buckle",[11,89,57,103,10],0,null],["wiggle",[45,19,215,103,10],0,null],["uncle",[89,112,34,103,10],0,null],["eagle",[58,39,103,10],0,null],["beetle",[11,16,3,103,10],0,null],["kettle",[9,13,49,103,10],0,null],["rattle",[5,1,49,103,10],0,null],["saddle",[0,1,130,103,10],0,null],["paddle",[15,1,130,103,10],0,null],["poodle",[15,116,21,103,10],0,null],["bundle",[11,89,14,21,103,10],0,null],["handle",[37,1,14,21,103,10],0,null],["tumble",[3,89,2,11,103,10],0,null],["sparkle",[0,15,47,9,103,10],0,null],["puppy",[15,89,153,31],0,null],["bunny",[11,89,12,31],0,null],["silly",[0,19,20,31],0,null],["windy",[45,19,14,21,31],0,null],["sandy",[0,1,14,21,31],0,null],["pony",[15,26,14,31],0,null],["cozy",[34,26,28,31],0,null],["muddy",[2,89,130,31],0,null],["messy",[2,13,33,31],0,null],["dusty",[21,89,0,3,31],0,null],["lucky",[6,89,57,31],0,null],["kitty",[9,19,49,31],0,null],["daddy",[21,1,130,31],0,null],["mommy",[2,4,56,31],0,null],["teddy",[3,13,130,31],0,null],["tummy",[3,89,56,31],0,null],["shiny",[7,8,14,31],0,null],["rainy",[5,51,14,31],0,null],["sleepy",[0,6,16,15,31],0,null],["chilly",[61,19,20,31],0,null],["fluffy",[32,6,89,124,31],0,null],["smelly",[0,2,13,20,31],0,null],["bumpy",[11,89,2,15,31],0,null],["napkin",[14,1,15,9,19,14],0,null],["picnic",[15,19,34,14,19,34],0,null],["basket",[11,1,0,9,97,3],0,null],["muffin",[2,89,124,19,14],0,null],["cactus",[34,1,34,3,150,0],0,null],["dentist",[21,13,14,3,19,0,3],0,null],["plastic",[15,6,1,0,3,19,34],0,null],["tablet",[3,1,11,6,48,3],0,null],["goblin",[39,4,11,6,19,14],0,null],["hiccup",[37,19,211,89,15],0,null],["tennis",[3,13,12,19,0],0,null],["wagon",[45,1,39,44,14],0,null],["robin",[5,4,11,19,14],0,null],["chicken",[61,19,57,48,14],0,null],["bucket",[11,89,57,97,3],0,null],["puppet",[15,89,153,97,3],0,null],["sunset",[0,89,14,0,13,3],0,null],["zigzag",[28,19,39,28,1,39],0,null],["cupcake",[34,89,15,34,40,9,10],0,null],["bedtime",[11,13,21,3,8,2,10],0,null],["rainbow",[5,51,14,11,46],0,null],["raincoat",[5,51,14,34,65,3],0,null],["sandbox",[0,1,14,21,11,4,27],0,null],["snowman",[0,14,46,2,1,14],0,null],["bathtub",[11,1,60,3,89,11],0,null],["backpack",[11,1,57,15,1,57],0,null],["playground",[15,6,18,39,5,90,14,21],0,null],["lunchbox",[6,89,14,61,11,4,27],0,null],["popcorn",[15,4,15,34,75,14],0,null],["cowboy",[34,87,11,117],0,null],["homework",[37,26,2,10,45,108,9],0,null],["goldfish",[39,26,6,21,32,19,7],0,null],["ladybug",[6,40,21,31,11,89,39],0,null],["treehouse",[3,5,16,37,90,0,10],0,null],["starfish",[0,3,47,32,19,7],0,null],["jellyfish",[17,13,20,31,32,19,7],0,null],["toothbrush",[3,116,60,11,5,89,7],0,null],["mailbox",[2,51,6,11,4,27],0,null],["hilltop",[37,19,20,3,4,15],0,null],["pancake",[15,1,14,34,40,9,10],0,null],["weekend",[45,16,9,13,14,21],0,null],["airplane",[126,15,6,40,14,10],0,null],["sunburn",[0,89,14,11,122,14],0,null],["cups",[34,89,15,0],0,null],["ships",[7,19,15,0],0,null],["maps",[2,1,15,0],0,null],["nests",[14,13,0,3,0],0,null],["gifts",[39,19,32,3,0],0,null],["pigs",[15,19,39,52],0,null],["beds",[11,13,21,52],0,null],["pens",[15,13,14,52],0,null],["bags",[11,1,39,52],0,null],["rings",[5,19,107,52],0,null],["bells",[11,13,20,52],0,null],["boys",[11,117,52],0,null],["cards",[34,47,21,52],0,null],["boxes",[11,4,27,97,52],0,null],["dishes",[21,19,7,97,52],0,null],["wishes",[45,19,7,97,52],0,null],["buses",[11,89,0,97,52],0,null],["foxes",[32,4,27,97,52],0,null],["benches",[11,13,14,61,97,52],0,null],["peaches",[15,58,61,97,52],0,null],["classes",[34,6,1,33,97,52],0,null],["jumped",[17,89,2,15,161],0,null],["helped",[37,13,6,15,161],0,null],["kicked",[9,19,57,161],0,null],["fixed",[32,19,27,161],0,null],["wished",[45,19,7,161],0,null],["hopped",[37,4,153,161],0,null],["played",[15,6,18,137],0,null],["rained",[5,51,14,137],0,null],["hugged",[37,89,215,137],0,null],["smiled",[0,2,8,6,137],0,null],["landed",[6,1,14,21,97,21],0,null],["planted",[15,6,1,14,3,97,21],0,null],["melted",[2,13,6,3,97,21],0,null],["painted",[15,51,14,3,97,21],0,null],["rested",[5,13,0,3,97,21],0,null],["jumping",[17,89,2,15,19,107],0,null],["running",[5,89,12,19,107],0,null],["swimming",[0,45,19,56,19,107],0,null],["playing",[15,6,18,19,107],0,null],["singing",[0,19,107,19,107],0,null],["hopping",[37,4,153,19,107],0,null],["making",[2,40,9,19,107],0,null],["riding",[5,8,21,19,107],0,null],["bigger",[11,19,215,43],0,null],["biggest",[11,19,215,48,0,3],0,null],["faster",[32,1,0,3,43],0,null],["fastest",[32,1,0,3,48,0,3],0,null],["hotter",[37,4,49,43],0,null],["hottest",[37,4,49,48,0,3],0,null],["slower",[0,6,46,43],0,null],["oldest",[26,6,21,48,0,3],0,null],["helpful",[37,13,6,15,32,150,6],0,null],["careful",[34,173,32,150,6],0,null],["playful",[15,6,18,32,150,6],0,null],["thankful",[60,1,112,9,32,150,6],0,null],["sadness",[0,1,21,14,48,33],0,null],["kindness",[9,8,14,21,14,48,33],0,null],["sadly",[0,1,21,6,31],0,null],["nicely",[14,8,41,10,6,31],0,null]],"keys":{"w":[311,0],"ʒ":[479,1],"f":[1522,0],"ɑr":[422,1],"tʃ":[1390,0],"ɑ":[776,1],"kw":[1265,0],"æ":[1061,1],"r":[487,0],"ʊ":[465,1],"wʌ":[455,0],"s":[525,0],"aɪr":[539,1],"əl":[585,3],"b":[1205,0],"əm":[1191,8],"ər":[784,4],"ɝ":[497,1],"d":[500,0],"m":[277,0],"ən":[1308,2],"i":[209,1],"ŋ":[645,2],"ð":[161,0],"ɪ":[749,1],"z":[1281,0],"h":[1358,0],"g":[2034,0],"ɛr":[1043,1],"u":[1394,1],"θ":[816,0],"ʊr":[464,1],"ɪr":[932,0],"t":[552,0],"aɪ":[1751,1],"p":[1399,0],"ɔɪ":[298,1],"k":[2029,0],"n":[1885,0],"oʊ":[208,1],"jər":[646,3],"ks":[649,2],"ʃ":[532,0],"aʊ":[827,1],"dʒ":[1582,0],"ʌ":[1533,1],"eɪ":[1355,1],"gz":[885,1],"ɛ":[746,1],"ɔ":[394,1],"Ø":[1355,3],"ə":[187,0],"v":[1585,0],"j":[763,0],"l":[787,0],"ju":[1753,1],"ɔr":[150,1]},"soundGroups":[["Short vowels",["æ","ɛ","ɪ","ɑ","ʌ","ʊ"]],["Long vowels",["eɪ","i","aɪ","oʊ","u","ju"]],["Other vowels",["ə","ɔ","aʊ","ɔɪ"]],["R-controlled vowels",["ɑr","ɔr","ɝ","ər","ɛr","ɪr","aɪr","ʊr","jər"]],["Consonants",["p","b","t","d","k","g","f","v","θ","ð","s","z","ʃ","ʒ","h","tʃ","dʒ","m","n","ŋ","l","r","w","j"]],["Two sounds from one spelling",["ks","gz","kw","wʌ","əl","ən","əm"]],["Silent",["Ø"]]]};
+const L = DATA.links;
+const words = DATA.words.map(([tx, ids, irr, hom], i) => ({ i, tx, ids, irr: !!irr, hom }));
+const alpha = (a, b) => a.tx.localeCompare(b.tx);
+
+// ---------- indexes ----------
+const linksOfG = new Map(), linksOfP = new Map(), wordsOfLink = L.map(() => []);
+L.forEach((x, id) => {
+  if (!linksOfG.has(x.g)) linksOfG.set(x.g, []);
+  linksOfG.get(x.g).push(id);
+  if (!linksOfP.has(x.p)) linksOfP.set(x.p, []);
+  linksOfP.get(x.p).push(id);
+});
+for (const w of words) for (const id of new Set(w.ids)) wordsOfLink[id].push(w);
+const byCount = (a, b) => L[b].n - L[a].n;
+for (const ids of linksOfG.values()) ids.sort(byCount);
+for (const ids of linksOfP.values()) ids.sort(byCount);
+const wordsWith = ids => { const s = new Set(); ids.forEach(id => wordsOfLink[id].forEach(w => s.add(w))); return s.size; };
+// Examples: regular words first, then not homographs, then short, then A-Z.
+const exampleSort = (a, b) => a.irr - b.irr || !!a.hom - !!b.hom || a.tx.length - b.tx.length || alpha(a, b);
+for (const ws of wordsOfLink) ws.sort(exampleSort);
+
+// ---------- spelling groups ----------
+function spellGroup(g) {
+  if (g.length === 1) return 'Single letters';
+  if (g.length === 2 && g[0] === g[1]) return 'Double letters';
+  if (/r/.test(g) && /[aeiou]/.test(g)) return 'R-controlled spellings';
+  if (['qu', 'dge', 'ge', 'tch'].includes(g) || !/[aeiou]/.test(g)) return 'Consonant teams';
+  if (/^[aeiouwygh]+$/.test(g)) return 'Vowel teams';
+  return 'Endings and others';
+}
+const SPELL_GROUPS = ['Single letters', 'Double letters', 'Consonant teams', 'Vowel teams', 'R-controlled spellings', 'Endings and others'];
+const spellKey = g => (/^[a-z]/i.test(g) ? '0' : '1') + g.toLowerCase();
+const spellGroups = new Map(SPELL_GROUPS.map(n => [n, []]));
+for (const g of linksOfG.keys()) spellGroups.get(spellGroup(g)).push(g);
+for (const gs of spellGroups.values()) gs.sort((a, b) => spellKey(a).localeCompare(spellKey(b)));
+
+// ---------- colors, as in the Explorer: one hue per tile, golden-angle steps ----------
+const hue = {};
+let k = 0;
+for (const gs of spellGroups.values()) for (const g of gs) hue['g:' + g] = Math.round((k++ * 137.508) % 360);
+k = 0;
+for (const [, ps] of DATA.soundGroups) for (const p of ps) hue['p:' + p] = Math.round((k++ * 137.508 + 40) % 360);
+const ink = key => `hsl(${hue[key] ?? 0} 62% 36%)`;
+const wash = key => `hsl(${hue[key] ?? 0} 75% 94%)`;
+const edge = key => `hsl(${hue[key] ?? 0} 45% 58%)`;
+
+// ---------- text helpers ----------
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const MAC = { a: 'ā', e: 'ē', i: 'ī', o: 'ō', u: 'ū', y: 'ȳ' };
+let ortho = true;
+// A link's grapheme, with book-style marks when the switch is on.
+function gHtml(id) {
+  const x = L[id];
+  if (!ortho) return esc(x.g);
+  const mac = x.mac || [], small = x.small || [];
+  return [...x.g].map((c, k) => {
+    const ch = esc(mac.includes(k) ? MAC[c] : c);
+    return small.includes(k) ? `<span class="q">${ch}</span>` : ch;
+  }).join('');
+}
+const sound = p => p === 'Ø' ? 'silent' : `/${p}/`;
+const plural = (n, one, many) => `${n.toLocaleString()} ${n === 1 ? one : (many || one + 's')}`;
+
+// A word as plain text, with one position in bold color.
+function inlineWord(w, hlPos, color) {
+  return w.ids.map((id, k) => {
+    let h = gHtml(id);
+    if (L[id].p === 'Ø' && ortho) h = `<span class="q">${h}</span>`;
+    return k === hlPos ? `<b style="color:${color}">${h}</b>` : h;
+  }).join('');
+}
+
+// A word as columns: grapheme over phoneme. Clicking it opens the word card.
+function wordHtml(w, opts = {}) {
+  const cells = w.ids.map((id, k) => {
+    const x = L[id];
+    const cls = 'cell' + (x.p === 'Ø' ? ' silent' : '') + (!x.reg ? ' irr' : '');
+    const tag = opts.big && SHOW_TABS ? 'button' : 'span';
+    const attrs = opts.big ? ` data-pos="${k}"` : '';
+    return `<${tag} class="${cls}"${attrs}><span class="cg"><span class="t">${gHtml(id)}</span></span>` +
+      `<span class="cp ipa">${esc(x.p)}</span></${tag}>`;
+  }).join('');
+  if (opts.big) return `<div class="word big">${cells}</div>`;
+  const marks = (w.irr ? '†' : '') + (w.hom ? '*' : '');
+  return `<button class="word${opts.small ? ' small' : ''}${marks ? ' has-mk' : ''}${state.word === w.i ? ' sel' : ''}" data-w="${w.i}">` +
+    cells + (marks ? `<span class="mk">${marks}</span>` : '') + '</button>';
+}
+
+// ---------- state ----------
+const state = {
+  tab: 'words',
+  q: '', fg: '', fp: '', irr: 'all', hom: false, silent: false,
+  word: null, sound: 'eɪ', spelling: 'ea',
+};
+
+// ---------- Words tab ----------
+function filteredWords() {
+  const q = state.q.trim().toLowerCase();
+  return words.filter(w => {
+    if (q && !w.tx.toLowerCase().includes(q)) return false;
+    if (state.irr === 'regular' && w.irr) return false;
+    if (state.irr === 'irregular' && !w.irr) return false;
+    if (state.hom && !w.hom) return false;
+    if (state.silent && !w.ids.some(id => L[id].p === 'Ø')) return false;
+    if (state.fg && state.fp) return w.ids.some(id => L[id].g === state.fg && L[id].p === state.fp);
+    if (state.fg && !w.ids.some(id => L[id].g === state.fg)) return false;
+    if (state.fp && !w.ids.some(id => L[id].p === state.fp)) return false;
+    return true;
+  }).sort(alpha);
+}
+
+function renderWords() {
+  const list = filteredWords();
+  let head = plural(list.length, 'word');
+  if (state.fg && state.fp) {
+    const id = L.findIndex(x => x.g === state.fg && x.p === state.fp);
+    head += id >= 0 ? ` with ${gHtml(id)} → <span class="ipa">${esc(sound(state.fp))}</span>`
+                    : ` <span class="count">(no word has ${esc(state.fg)} → ${esc(sound(state.fp))})</span>`;
+  } else if (state.fg) {
+    head += ` with spelling <b>${esc(state.fg)}</b>`;
+  } else if (state.fp) {
+    head += ` with sound <span class="ipa">${esc(sound(state.fp))}</span>`;
+  }
+  if (state.fg || state.fp) {
+    head += ' <button class="link" id="w-reset" style="margin-left:8px">Show all</button>';
+  }
+  document.getElementById('w-count').innerHTML = head;
+  document.getElementById('w-reset')?.addEventListener('click', () => {
+    Object.assign(state, { q: '', fg: '', fp: '', hom: false, silent: false });
+    syncFilterControls(); renderWords();
+  });
+  const alphaEl = document.getElementById('w-alpha');
+  const listEl = document.getElementById('w-list');
+  if (!list.length) {
+    alphaEl.classList.add('hidden');
+    listEl.innerHTML = '<div class="words"><span class="empty">No words match these filters.</span></div>';
+    return;
+  }
+  if (list.length <= 40) {
+    alphaEl.classList.add('hidden');
+    listEl.innerHTML = '<div class="words">' + list.map(w => wordHtml(w)).join('') + '</div>';
+    return;
+  }
+  const byLetter = new Map();
+  for (const w of list) {
+    const ch = (w.tx[0] || '#').toUpperCase();
+    if (!byLetter.has(ch)) byLetter.set(ch, []);
+    byLetter.get(ch).push(w);
+  }
+  alphaEl.innerHTML = [...byLetter.keys()].map(ch => `<a href="#alpha-${esc(ch)}">${esc(ch)}</a>`).join('');
+  alphaEl.classList.remove('hidden');
+  listEl.innerHTML = [...byLetter].map(([ch, ws]) =>
+    `<div class="alpha-group"><div class="alpha-hd" id="alpha-${esc(ch)}">${esc(ch)} <span class="count">${ws.length}</span></div>` +
+    `<div class="words">${ws.map(w => wordHtml(w)).join('')}</div></div>`
+  ).join('');
+}
+
+function syncFilterControls() {
+  const q = document.getElementById('q'); if (q) q.value = state.q;
+  const fg = document.getElementById('f-g'); if (fg) fg.value = state.fg;
+  const fp = document.getElementById('f-p'); if (fp) fp.value = state.fp;
+  const hom = document.getElementById('f-hom'); if (hom) hom.checked = state.hom;
+  const sil = document.getElementById('f-silent'); if (sil) sil.checked = state.silent;
+  document.querySelectorAll('#f-irr button').forEach(b => b.classList.toggle('on', b.dataset.v === state.irr));
+}
+
+function buildFilterOptions() {
+  const fg = document.getElementById('f-g');
+  const fp = document.getElementById('f-p');
+  if (fg) {
+    const gs = [...linksOfG.keys()].sort((a, b) => a.localeCompare(b));
+    fg.innerHTML = '<option value="">any</option>' +
+      gs.map(g => `<option value="${esc(g)}">${esc(g)}  (${wordsWith(linksOfG.get(g))})</option>`).join('');
+  }
+  if (fp) {
+    fp.innerHTML = '<option value="">any</option>' +
+      DATA.soundGroups.map(([name, ps]) => `<optgroup label="${esc(name)}">` + ps.map(p => {
+        const kw = words[DATA.keys[p][0]].tx;
+        return `<option value="${esc(p)}">${esc(sound(p))}  ${esc(kw)}  (${wordsWith(linksOfP.get(p))})</option>`;
+      }).join('') + '</optgroup>').join('');
+  }
+}
+
+function wordDetail() {
+  const d = document.getElementById('detail');
+  if (state.word == null) {
+    const eg = words.find(w => w.tx === 'snake') || words[0];
+    d.innerHTML = `<p class="hint">Click any word to see it close up.</p>
+      ${wordHtml(eg, { big: true })}`;
+    bindBig(d, eg);
+    return;
+  }
+  const w = words[state.word];
+  const facts = [];
+  if (w.irr) {
+    const odd = w.ids.filter(id => !L[id].reg);
+    facts.push(`<li><span class="tag irr">irregular word</span> ` + (odd.length
+      ? `${odd.map(id => `<b style="color:var(--accent)">${esc(L[id].g)}</b> → <span class="ipa">${esc(sound(L[id].p))}</span>`).join(', ')}
+         ${odd.length === 1 ? 'does' : 'do'} not occur in any regular word in the list.`
+      : 'Marked irregular in the database, although each of its grapheme-phoneme pairs also occurs in regular words.') + '</li>');
+  }
+  if (w.hom) facts.push(`<li><span class="tag">homograph</span> Coded here as <span class="ipa">${esc(w.hom[0])}</span>. Also read <span class="ipa">${esc(w.hom[1])}</span>.</li>`);
+
+  d.innerHTML = `
+    <div style="margin:2px 0 6px">${wordHtml(w, { big: true })}</div>
+    ${SHOW_TABS ? '<p class="hint">Click a letter to explore that spelling, or a sound to explore that sound.</p>' : ''}
+    ${facts.length ? `<ul class="facts">${facts.join('')}</ul>` : ''}`;
+  bindBig(d, w);
+}
+
+// Set to true to bring back the Sounds and Spellings tabs.
+const SHOW_TABS = false;
+
+// In the big word, clicking a letter or sound opens its tab (only when tabs are shown).
+function bindBig(root, w) {
+  if (!SHOW_TABS) return;
+  root.querySelectorAll('.word.big .cell').forEach(cell => {
+    cell.addEventListener('click', e => {
+      const id = w.ids[Number(cell.dataset.pos)];
+      if (e.target.closest('.cp')) openSound(L[id].p); else openSpelling(L[id].g);
+    });
+  });
+}
+
+// ---------- Sounds tab ----------
+function tileStyle(key, on) {
+  return on ? ` style="background:${wash(key)};border-color:${edge(key)}"` : '';
+}
+function renderSoundGrid() {
+  document.getElementById('sound-grid').innerHTML = DATA.soundGroups.map(([name, ps]) =>
+    `<h3>${esc(name)}</h3><div class="tiles">` + ps.map(p => {
+      const [wi, pos] = DATA.keys[p], key = 'p:' + p;
+      const nSp = linksOfP.get(p).length;
+      return `<button class="tile" data-p="${esc(p)}"${tileStyle(key, state.sound === p)}
+          title="${plural(nSp, 'spelling')} · ${plural(wordsWith(linksOfP.get(p)), 'word')}">
+        ${nSp > 1 ? `<span class="pill">${nSp}</span>` : ''}
+        <div class="g ipa" style="color:${ink(key)};font-size:24px">${esc(p === 'Ø' ? 'Ø' : '/' + p + '/')}</div>
+        <div class="p">${plural(wordsWith(linksOfP.get(p)), 'word')}</div>
+        <div class="ex">${inlineWord(words[wi], pos, ink(key))}</div>
+      </button>`;
+    }).join('') + '</div>').join('');
+}
+
+function soundDetail() {
+  const p = state.sound, ids = linksOfP.get(p), key = 'p:' + p;
+  const [wi, pos] = DATA.keys[p];
+  const total = wordsWith(ids), max = Math.max(...ids.map(id => L[id].n));
+  document.getElementById('detail').innerHTML = `
+    <div class="d-title ipa" style="color:${ink(key)}">${esc(p === 'Ø' ? 'Ø silent' : '/' + p + '/')}</div>
+    <p class="d-sub">as in ${inlineWord(words[wi], pos, ink(key))} · spelled ${ids.length === 1 ? 'one way' : ids.length + ' ways'} in ${plural(total, 'word')}</p>
+    ${ids.map(id => linkRow(id, 'g:' + L[id].g,
+      `<button data-g="${esc(L[id].g)}" title="Explore the spelling ${esc(L[id].g)}">${gHtml(id)}</button>`,
+      '', max)).join('')}`;
+}
+
+// ---------- Spellings tab ----------
+function renderSpellGrid() {
+  document.getElementById('spell-grid').innerHTML = [...spellGroups].filter(([, gs]) => gs.length).map(([name, gs]) =>
+    `<h3>${esc(name)}</h3><div class="tiles">` + gs.map(g => {
+      const ids = linksOfG.get(g), key = 'g:' + g;
+      const top = wordsOfLink[ids[0]][0];
+      return `<button class="tile" data-g="${esc(g)}"${tileStyle(key, state.spelling === g)}
+          title="${plural(ids.length, 'sound')} · ${plural(wordsWith(ids), 'word')}">
+        ${ids.length > 1 ? `<span class="pill">${ids.length}</span>` : ''}
+        <div class="g" style="color:${ink(key)}">${esc(g)}</div>
+        <div class="p ipa">${ids.slice(0, 3).map(id => esc(sound(L[id].p))).join(' ')}${ids.length > 3 ? ' …' : ''}</div>
+        <div class="ex">${inlineWord(top, top.ids.indexOf(ids[0]), ink(key))}</div>
+      </button>`;
+    }).join('') + '</div>').join('');
+}
+
+function spellingDetail() {
+  const g = state.spelling, ids = linksOfG.get(g), key = 'g:' + g;
+  const total = wordsWith(ids), max = Math.max(...ids.map(id => L[id].n));
+  document.getElementById('detail').innerHTML = `
+    <div class="d-title" style="color:${ink(key)}">${esc(g)}</div>
+    <p class="d-sub">makes ${ids.length === 1 ? 'one sound' : ids.length + ' sounds'} in ${plural(total, 'word')}</p>
+    ${ids.map(id => linkRow(id, 'p:' + L[id].p,
+      `<button class="ipa" data-p="${esc(L[id].p)}" title="Explore this sound">${esc(sound(L[id].p))}</button>`,
+      ortho && (L[id].mac || L[id].small) ? `written ${gHtml(id)}` : '', max)).join('')}`;
+}
+
+// One grapheme-phoneme pair: heading, a bar for its share, example words, and a link to all of them.
+function linkRow(id, key, mainHtml, note, max) {
+  const x = L[id], ex = wordsOfLink[id];
+  return `<div class="row">
+    <div class="row-head"><span class="main" style="color:${ink(key)}">${mainHtml}</span>
+      <span class="count">${note}</span>
+      <span class="n">${plural(x.n, 'word')}${x.reg ? '' : ' · irregular words only'}</span></div>
+    <div class="meter"><span style="width:${Math.max(2, 100 * x.n / max)}%;background:${edge(key)}"></span></div>
+    <div class="words">${ex.slice(0, 8).map(w => wordHtml(w, { small: true })).join('')}</div>
+    ${ex.length > 8 ? `<p style="margin:6px 0 0"><button class="link" data-filter="${id}">All ${plural(ex.length, 'word')} →</button></p>` : ''}
+  </div>`;
+}
+
+// ---------- navigation ----------
+function setTab(t) {
+  state.tab = t;
+  document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === t));
+  for (const name of ['words', 'sounds', 'spellings'])
+    document.getElementById('tab-' + name).classList.toggle('hidden', name !== t);
+}
+function render() {
+  if (state.tab === 'words') { renderWords(); wordDetail(); }
+  if (state.tab === 'sounds') { renderSoundGrid(); soundDetail(); }
+  if (state.tab === 'spellings') { renderSpellGrid(); spellingDetail(); }
+}
+const scrollToSel = sel => requestAnimationFrame(() => {
+  const el = document.querySelector(sel);
+  if (el) el.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+});
+function openWord(i) {
+  state.word = i;
+  if (state.tab !== 'words') { setTab('words'); render(); scrollToSel('#w-list .word.sel'); }
+  else {
+    document.querySelectorAll('#w-list .word.sel').forEach(el => el.classList.remove('sel'));
+    document.querySelector(`#w-list .word[data-w="${i}"]`)?.classList.add('sel');
+    wordDetail();
+  }
+}
+function openSound(p) { state.sound = p; setTab('sounds'); render(); scrollToSel(`#sound-grid [data-p="${CSS.escape(p)}"]`); }
+function openSpelling(g) { state.spelling = g; setTab('spellings'); render(); scrollToSel(`#spell-grid [data-g="${CSS.escape(g)}"]`); }
+function filterLink(id) {
+  Object.assign(state, { q: '', fg: L[id].g, fp: L[id].p, irr: 'all', hom: false, silent: false });
+  syncFilterControls();
+  setTab('words'); render();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// One click handler for everything drawn as HTML.
+document.addEventListener('click', e => {
+  const t = e.target;
+  if (t.closest('.word.big')) return;                    // handled by bindBig
+  const f = t.closest('[data-filter]');
+  if (f) return filterLink(Number(f.dataset.filter));
+  const wd = t.closest('.word[data-w]');
+  if (wd) return openWord(Number(wd.dataset.w));
+  const pt = t.closest('[data-p]');
+  if (pt) {
+    if (pt.closest('#sound-grid')) { state.sound = pt.dataset.p; renderSoundGrid(); soundDetail(); return; }
+    return openSound(pt.dataset.p);
+  }
+  const gt = t.closest('[data-g]');
+  if (gt) {
+    if (gt.closest('#spell-grid')) { state.spelling = gt.dataset.g; renderSpellGrid(); spellingDetail(); return; }
+    return openSpelling(gt.dataset.g);
+  }
+});
+
+// ---------- controls ----------
+document.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click', () => { setTab(b.dataset.tab); render(); }));
+document.getElementById('ortho').addEventListener('change', e => {
+  ortho = e.target.checked;
+  document.body.classList.toggle('ortho', ortho);
+  render();
+});
+function setSize(px) {
+  document.documentElement.style.setProperty('--fs', px + 'px');
+  document.querySelectorAll('#sizes button').forEach(b => b.classList.toggle('on', b.dataset.fs === String(px)));
+  try { localStorage.setItem('pwb-size', px); } catch (_) {}
+}
+document.querySelectorAll('#sizes button').forEach(b => b.addEventListener('click', () => setSize(Number(b.dataset.fs))));
+document.getElementById('q')?.addEventListener('input', e => { state.q = e.target.value; renderWords(); });
+document.getElementById('f-g')?.addEventListener('change', e => { state.fg = e.target.value; renderWords(); });
+document.getElementById('f-p')?.addEventListener('change', e => { state.fp = e.target.value; renderWords(); });
+document.getElementById('f-hom')?.addEventListener('change', e => { state.hom = e.target.checked; renderWords(); });
+document.getElementById('f-silent')?.addEventListener('change', e => { state.silent = e.target.checked; renderWords(); });
+document.querySelectorAll('#f-irr button').forEach(b => b.addEventListener('click', () => {
+  state.irr = b.dataset.v;
+  if (state.irr === 'all') { state.fg = ''; state.fp = ''; }
+  syncFilterControls(); renderWords();
+}));
+document.getElementById('f-clear')?.addEventListener('click', () => {
+  Object.assign(state, { q: '', fg: '', fp: '', irr: 'all', hom: false, silent: false });
+  syncFilterControls(); renderWords();
+});
+
+// ---------- start ----------
+const nSounds = [...linksOfP.keys()].filter(p => p !== 'Ø').length;
+document.getElementById('meta').innerHTML =
+  `<b>${words.length.toLocaleString()}</b> words · <b>${linksOfG.size}</b> graphemes · <b>${nSounds}</b> phonemes · ` +
+  `<b>${L.length}</b> grapheme-phoneme pairs. Pronunciations are General American.`;
+let saved = 26;
+try { saved = Number(localStorage.getItem('pwb-size')) || 26; } catch (_) {}
+setSize([20, 26, 32, 40].includes(saved) ? saved : 26);
+if (SHOW_TABS) {
+  document.querySelector('.tabs').classList.remove('hidden');
+  document.getElementById('bar-spacer').classList.remove('hidden');
+}
+buildFilterOptions();
+syncFilterControls();
+render();
+</script>
+</body>
+</html>

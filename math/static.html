@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Floating Algebra: a static formal demonstration of the mathematical core." />
+    <title>Floating Algebra · Mathematical core</title>
+    <script>
+      window.MathJax = {
+        loader: { paths: { fonts: new URL('vendor/@mathjax',document.baseURI).href } },
+        startup: { typeset: false },
+        output: { font: 'mathjax-newcm', displayOverflow: 'overflow', linebreaks: { inline: false } },
+        svg: { fontCache: 'none' },
+        options: { enableMenu: false, enableExplorer: false, enableSpeech: false, enableBraille: false, enableEnrichment: false, enableComplexity: false,
+          menuOptions: { settings: { enrich: false, speech: false, braille: false, collapsible: false, inTabOrder: false } } }
+      };
+    </script>
+    <script defer src="vendor/mathjax/mml-svg.js"></script>
+    <script defer src="./assets/static-BwBAYnRb.js"></script>
+    <link rel="stylesheet" href="./assets/style-CY_0jyii.css">
+  </head>
+  <body>
+    <div class="page-shell">
+      <header class="masthead">
+        <div class="masthead-brand"><a class="wordmark" href="#">Floating<span>Algebra</span><span class="wordmark-dot" aria-hidden="true">.</span></a><p class="masthead-inspiration">Inspired by Caltech&#8217;s <cite>The Mechanical Universe</cite> series and the Manim library.</p></div>
+        <span class="release">P1A <span aria-hidden="true">/</span> Mathematical core</span>
+      </header>
+      <main id="main">
+        <section class="intro" aria-labelledby="page-title">
+          <p class="eyebrow">A reference study in algebra</p>
+          <h1 id="page-title">Every step has<br />a reason.</h1>
+          <p class="intro-copy">Follow an equation from its authored form to a solution. Each line records the operation that makes the next one true.</p>
+          <div class="intro-meta"><span><i aria-hidden="true"></i> Exact arithmetic</span><span>Formal presentation</span><span>One variable</span></div>
+        </section>
+        <section class="workbook" aria-labelledby="worked-title">
+          <div class="section-heading"><div><p class="eyebrow">01 / Worked equation</p><h2 id="worked-title">A little structure. A clear solution.</h2></div><span class="section-note">Read from top to bottom</span></div>
+          <div id="worked-steps" class="step-list"><p id="loading" role="status">Preparing the equation…</p></div>
+        </section>
+        <section class="domain-section" aria-labelledby="domain-title">
+          <div class="section-heading"><div><p class="eyebrow">02 / Conditions matter</p><h2 id="domain-title">The operation must be defined.</h2></div></div>
+          <div id="domain-cases" class="domain-grid"></div>
+        </section>
+        <section class="fixtures-section" aria-labelledby="fixtures-title">
+          <div class="section-heading"><div><p class="eyebrow">03 / Notation studies</p><h2 id="fixtures-title">Different shapes. Explicit identities.</h2></div></div>
+          <p class="section-description">Repeated symbols, signs, fraction rules, and tall delimiters keep their own identities in the mathematical state.</p>
+          <div id="binding-fixtures" class="fixture-grid"></div>
+        </section>
+      </main>
+      <footer><div>Floating Algebra <span aria-hidden="true">·</span> Static reference</div><p id="render-status" role="status">Loading notation…</p><a href="THIRD-PARTY-NOTICES.md">Credits & licenses <span aria-hidden="true">↗</span></a></footer>
+    </div>
+  </body>
+</html>

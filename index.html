@@ -1,0 +1,927 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Robert Sperry · Portfolio</title>
+    <meta
+      name="description"
+      content="Interactive products and visual explanations for learning—early reading (PhonicSpark & DawnSpark) and mathematics (FloatingAlgebra, Visual Proofs, IFS ⇄ Julia)."
+    />
+    <style>
+      :root {
+        --page: #f6f8fb;
+        --paper: #ffffff;
+        --paper-soft: #fafbfd;
+        --ink: #111827;
+        --body: #2d3748;
+        --muted: #526072;
+        --subtle: #788598;
+        --line: #d9e2ee;
+        --line-strong: #bcc9dc;
+        --accent: #165dba;
+        --accent-soft: #eaf2fd;
+        --good: #1c7c4a;
+        --good-soft: #e3f4ea;
+        --serif: Georgia, "Iowan Old Style", "Palatino Linotype", "Times New Roman", serif;
+        --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+      }
+
+      body {
+        background: var(--page);
+        color: var(--ink);
+        font-family: var(--sans);
+        font-size: 15px;
+        line-height: 1.6;
+        -webkit-font-smoothing: antialiased;
+        text-rendering: optimizeLegibility;
+      }
+
+      a {
+        color: inherit;
+      }
+
+      img {
+        display: block;
+        max-width: 100%;
+      }
+
+      .portfolio-shell {
+        max-width: 920px;
+        margin: 0 auto;
+        padding: 60px 28px 84px;
+      }
+
+      /* Header */
+      .site-header {
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 20px 32px;
+        flex-wrap: wrap;
+        padding-bottom: 28px;
+        border-bottom: 1px solid var(--line);
+      }
+
+      .identity {
+        min-width: 0;
+      }
+
+      .site-title {
+        margin: 0;
+        font-family: var(--serif);
+        font-size: clamp(32px, 4.4vw, 42px);
+        font-weight: 400;
+        letter-spacing: -0.025em;
+        line-height: 1.08;
+        color: var(--ink);
+      }
+
+      .site-bio {
+        margin: 10px 0 0;
+        font-size: 15.5px;
+        color: var(--muted);
+        max-width: 560px;
+      }
+
+      .site-links {
+        display: flex;
+        align-items: center;
+        gap: 18px;
+        flex-shrink: 0;
+        padding-bottom: 3px;
+      }
+
+      .site-links a {
+        font-size: 13px;
+        font-weight: 500;
+        color: var(--muted);
+        text-decoration: none;
+        padding: 4px 0;
+        border-bottom: 1px solid transparent;
+        transition: color 0.15s ease, border-color 0.15s ease;
+      }
+
+      .site-links a:hover,
+      .site-links a:focus-visible {
+        color: var(--accent);
+        border-bottom-color: var(--accent);
+      }
+
+      /* Sections */
+      .toc-section {
+        margin-top: 48px;
+      }
+
+      .toc-section-header {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 16px;
+        padding-bottom: 12px;
+        border-bottom: 1px solid var(--line);
+      }
+
+      .toc-section-title {
+        margin: 0;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--subtle);
+      }
+
+      .toc-section-count {
+        font-size: 12px;
+        font-variant-numeric: tabular-nums;
+        color: var(--subtle);
+      }
+
+      /* Reading background context card (placed before PhonicSpark) */
+      .reading-story {
+        margin: 24px 0 26px;
+        background: var(--paper);
+        border: 1px solid var(--line);
+        border-left: 3px solid var(--accent);
+        border-radius: 12px;
+        padding: 24px 28px;
+        box-shadow: 0 2px 10px rgba(17, 24, 39, 0.03);
+      }
+
+      .story-kicker {
+        margin: 0 0 10px;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--accent);
+      }
+
+      .reading-story p {
+        margin: 0 0 13px;
+        font-size: 14.5px;
+        line-height: 1.68;
+        color: var(--body);
+        max-width: 74ch;
+      }
+
+      .reading-story p:last-child {
+        margin-bottom: 0;
+      }
+
+      .reading-story a {
+        color: var(--accent);
+        text-decoration: underline;
+        text-decoration-color: rgba(22, 93, 186, 0.35);
+        text-underline-offset: 2px;
+      }
+
+      .reading-story a:hover {
+        text-decoration-color: var(--accent);
+      }
+
+      /* Featured shipped product card (PhonicSpark) */
+      .featured {
+        display: grid;
+        grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
+        gap: 28px;
+        align-items: center;
+        background: var(--paper);
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        padding: 26px 28px;
+        margin-bottom: 12px;
+        box-shadow: 0 10px 28px rgba(17, 24, 39, 0.07);
+      }
+
+      .feat-top {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        margin-bottom: 14px;
+      }
+
+      .feat-icon {
+        width: 54px;
+        height: 54px;
+        border-radius: 13px;
+        box-shadow: 0 4px 12px rgba(17, 24, 39, 0.14);
+        flex-shrink: 0;
+      }
+
+      .badge {
+        display: inline-block;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        padding: 2px 9px;
+        border-radius: 999px;
+        background: var(--good-soft);
+        color: var(--good);
+        margin-bottom: 4px;
+      }
+
+      .featured h3 {
+        margin: 0;
+        font-family: var(--serif);
+        font-size: 26px;
+        font-weight: 400;
+        letter-spacing: -0.015em;
+        line-height: 1.15;
+      }
+
+      .featured p {
+        margin: 0 0 18px;
+        font-size: 14.5px;
+        line-height: 1.62;
+        color: var(--muted);
+      }
+
+      .btn-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 10px 17px;
+        border-radius: 9px;
+        font-size: 13.5px;
+        font-weight: 600;
+        text-decoration: none;
+        transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+      }
+
+      .btn.primary {
+        background: var(--ink);
+        color: #ffffff;
+      }
+
+      .btn.primary:hover {
+        background: var(--accent);
+        transform: translateY(-1px);
+      }
+
+      .btn.secondary {
+        background: var(--paper-soft);
+        color: var(--ink);
+        border: 1px solid var(--line-strong);
+      }
+
+      .btn.secondary:hover {
+        background: var(--accent-soft);
+        border-color: var(--accent);
+        color: var(--accent);
+      }
+
+      .feat-shot {
+        display: block;
+        border-radius: 13px;
+        overflow: hidden;
+        border: 6px solid #17191f;
+        box-shadow: 0 12px 28px rgba(17, 24, 39, 0.16);
+        transition: transform 0.18s ease, box-shadow 0.18s ease;
+      }
+
+      .feat-shot:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 16px 34px rgba(17, 24, 39, 0.22);
+      }
+
+      /* Sub-label above companion reading tools */
+      .sub-label {
+        margin: 26px 0 4px;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--subtle);
+      }
+
+      /* Numbered Table of Contents list */
+      .toc-list {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+      }
+
+      .toc-item {
+        border-bottom: 1px solid var(--line);
+      }
+
+      .toc-link {
+        display: grid;
+        grid-template-columns: 44px minmax(0, 1fr) 176px 26px;
+        align-items: center;
+        gap: 24px;
+        padding: 26px 14px;
+        margin: 0 -14px;
+        border-radius: 12px;
+        text-decoration: none;
+        transition: background-color 0.16s ease;
+      }
+
+      .toc-link:hover {
+        background: var(--paper);
+      }
+
+      .toc-link:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+        background: var(--paper);
+      }
+
+      .toc-num {
+        align-self: start;
+        padding-top: 5px;
+        font-size: 13px;
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+        letter-spacing: 0.04em;
+        color: var(--subtle);
+        transition: color 0.16s ease;
+      }
+
+      .toc-link:hover .toc-num {
+        color: var(--accent);
+      }
+
+      .toc-body {
+        min-width: 0;
+      }
+
+      .toc-title {
+        margin: 0;
+        font-family: var(--serif);
+        font-size: 23px;
+        font-weight: 400;
+        letter-spacing: -0.015em;
+        line-height: 1.22;
+        color: var(--ink);
+        transition: color 0.16s ease;
+      }
+
+      .toc-link:hover .toc-title {
+        color: var(--accent);
+      }
+
+      .toc-title .title-accent {
+        color: var(--accent);
+      }
+
+      .toc-desc {
+        margin: 8px 0 0;
+        font-size: 14px;
+        line-height: 1.58;
+        color: var(--muted);
+        max-width: 500px;
+      }
+
+      .toc-meta {
+        margin: 11px 0 0;
+        font-size: 12px;
+        color: var(--subtle);
+        letter-spacing: 0.01em;
+      }
+
+      /* Compact visual thumbnails */
+      .toc-thumb {
+        width: 176px;
+        height: 108px;
+        border-radius: 9px;
+        overflow: hidden;
+        border: 1px solid var(--line);
+        background: var(--paper);
+        box-shadow: 0 3px 12px rgba(17, 24, 39, 0.05);
+        flex-shrink: 0;
+        transition: border-color 0.16s ease, box-shadow 0.16s ease, transform 0.16s ease;
+      }
+
+      .toc-link:hover .toc-thumb {
+        border-color: var(--line-strong);
+        box-shadow: 0 6px 18px rgba(22, 93, 186, 0.11);
+        transform: translateY(-1px);
+      }
+
+      .toc-thumb svg,
+      .toc-thumb canvas {
+        display: block;
+        width: 100%;
+        height: 100%;
+      }
+
+      .toc-thumb--dark {
+        background: #0a0a12;
+        border-color: #242640;
+      }
+
+      .toc-link:hover .toc-thumb--dark {
+        border-color: #4f58a8;
+      }
+
+      .toc-arrow {
+        font-size: 18px;
+        line-height: 1;
+        color: var(--subtle);
+        text-align: right;
+        transition: transform 0.16s ease, color 0.16s ease;
+      }
+
+      .toc-link:hover .toc-arrow {
+        color: var(--accent);
+        transform: translateX(4px);
+      }
+
+      /* Footer */
+      .site-footer {
+        margin-top: 56px;
+        padding-top: 22px;
+        border-top: 1px solid var(--line);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        flex-wrap: wrap;
+        font-size: 12.5px;
+        color: var(--subtle);
+      }
+
+      .site-footer p {
+        margin: 0;
+      }
+
+      .footer-links {
+        display: flex;
+        gap: 16px;
+        flex-wrap: wrap;
+      }
+
+      .footer-links a {
+        color: var(--muted);
+        text-decoration: none;
+      }
+
+      .footer-links a:hover {
+        color: var(--accent);
+        text-decoration: underline;
+        text-underline-offset: 3px;
+      }
+
+      @media (max-width: 780px) {
+        .featured {
+          grid-template-columns: 1fr;
+          padding: 22px;
+          gap: 20px;
+        }
+      }
+
+      @media (max-width: 720px) {
+        .portfolio-shell {
+          padding: 40px 20px 60px;
+        }
+
+        .reading-story {
+          padding: 20px;
+        }
+
+        .toc-link {
+          grid-template-columns: 34px minmax(0, 1fr) 22px;
+          gap: 12px 14px;
+          padding: 22px 10px;
+          margin: 0 -10px;
+        }
+
+        .toc-thumb {
+          grid-column: 2 / 4;
+          width: 100%;
+          max-width: 260px;
+          height: 128px;
+          margin-top: 6px;
+        }
+
+        .toc-arrow {
+          grid-column: 3;
+          grid-row: 1;
+          align-self: start;
+          padding-top: 4px;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .toc-link,
+        .toc-num,
+        .toc-title,
+        .toc-thumb,
+        .toc-arrow,
+        .btn,
+        .feat-shot {
+          transition: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="portfolio-shell">
+      <header class="site-header">
+        <div class="identity">
+          <h1 class="site-title">Robert Sperry</h1>
+          <p class="site-bio">
+            Interactive products and visual explanations for learning&mdash;early reading and mathematics.
+          </p>
+        </div>
+        <nav class="site-links" aria-label="Links">
+          <a href="https://apps.apple.com/us/app/phonicspark/id6745209263" target="_blank" rel="noopener noreferrer">App Store ↗</a>
+          <a href="https://www.dawn-spark.com/" target="_blank" rel="noopener noreferrer">dawn-spark.com ↗</a>
+          <a href="mailto:rws1st@gmail.com">Email</a>
+        </nav>
+      </header>
+
+      <main>
+        <!-- ==================== SECTION 1: READING ==================== -->
+        <section class="toc-section" aria-labelledby="section-reading">
+          <div class="toc-section-header">
+            <h2 id="section-reading" class="toc-section-title">Reading &middot; DawnSpark &amp; PhonicSpark</h2>
+            <span class="toc-section-count">Shipped app + 03 web tools</span>
+          </div>
+
+          <article class="reading-story" aria-label="Reading background">
+            <p class="story-kicker">Background &middot; Direct Instruction</p>
+            <p>
+              This project grew out of a long interest in Direct Instruction (DI) reading. Years ago I corresponded and had a
+              few conversations with the late Siegfried Engelmann, the lead author of
+              <em>Teach Your Child to Read in 100 Easy Lessons</em>. Around that time I tried to get Amazon to build a
+              &ldquo;Kindle Primer&rdquo; to help teach children to read. At one point I had a developer and a designer working on it,
+              but the managers who supported the project left Amazon faster than I could win over the new management.
+            </p>
+            <p>
+              Later, through my company DawnSpark, I built PhonicSpark. I designed it as a practice app rather than a
+              teaching app, so it works alongside <em>100 Easy Lessons</em> instead of competing with it. My marketing plan
+              was to work with the book&rsquo;s authors and rights holders. I hoped they would help with promotion and distribution,
+              perhaps by bundling an insert with the book. To prepare, I went to the National Institute for Direct Instruction (NIFDI).
+              There I took a one-day course on teaching <em>100 Easy Lessons</em> and the full-week course on teaching
+              <em>Reading Mastery</em> for kindergarten. I practiced delivering the DI script and giving feedback alongside
+              teachers from the UK, Australia, and the Baltimore Curriculum Project. Teachers from around the world and several
+              long-time DI researchers gave me enthusiastic and very useful feedback on the app.
+            </p>
+            <p>
+              I met three times with co-author
+              <a href="https://startreading.com/author/" target="_blank" rel="noopener noreferrer">Dr. Phyllis Haddox</a> and
+              Dr. Kurt Engelmann, Siegfried&rsquo;s son, to explore working together. In the end, Dr. Engelmann decided to pursue
+              his own app plans, and we weren&rsquo;t able to reach an agreement. Even so, it was a great experience.
+            </p>
+          </article>
+
+          <section class="featured" aria-label="PhonicSpark iPad App">
+            <div>
+              <div class="feat-top">
+                <img class="feat-icon" src="./phonicspark/assets/app-icon.png" alt="PhonicSpark app icon" />
+                <div>
+                  <span class="badge">Shipped &middot; iPad App Store</span>
+                  <h3>PhonicSpark</h3>
+                </div>
+              </div>
+              <p>
+                A Direct Instruction phonics practice app for ages 4&ndash;7, built natively in SwiftUI.
+                Kids slide slowly under a word to sound out each phoneme, swipe quickly to &ldquo;say it fast,&rdquo;
+                and tap a star after reading to unlock story illustrations.
+              </p>
+              <div class="btn-row">
+                <a class="btn primary" href="./phonicspark/index.html">Explore PhonicSpark &rarr;</a>
+                <a class="btn secondary" href="https://apps.apple.com/us/app/phonicspark/id6745209263" target="_blank" rel="noopener noreferrer">App Store (iPad) ↗</a>
+              </div>
+            </div>
+            <a class="feat-shot" href="./phonicspark/index.html" aria-label="Open PhonicSpark product overview">
+              <img src="./phonicspark/assets/shot-3-ram-at-sea.jpg" alt="PhonicSpark iPad screenshot: ram at sea" />
+            </a>
+          </section>
+
+          <p class="sub-label">Interactive Reading Tools</p>
+          <ol class="toc-list">
+            <li class="toc-item">
+              <a class="toc-link" href="./web-port/index.html">
+                <span class="toc-num" aria-hidden="true">01</span>
+                <div class="toc-body">
+                  <h3 class="toc-title">DawnSpark Web Reader</h3>
+                  <p class="toc-desc">
+                    Try the PhonicSpark touch &amp; audio reading engine right in Chrome&mdash;plain TypeScript
+                    with Web Audio A/B crossfades, SwiftUI spring physics, and Direct Instruction orthography.
+                  </p>
+                  <p class="toc-meta">Live browser demo &middot; TypeScript &amp; Web Audio &middot; Single offline bundle</p>
+                </div>
+                <div class="toc-thumb" aria-hidden="true">
+                  <svg viewBox="0 0 176 108" xmlns="http://www.w3.org/2000/svg">
+                    <rect width="176" height="108" fill="#ffffff" />
+                    <!-- Clean DI orthography word: s ē a (silent a faded) -->
+                    <line x1="78" y1="35.5" x2="93" y2="35.5" stroke="#165dba" stroke-width="2" stroke-linecap="round" />
+                    <text x="53" y="57" font-family="Georgia, serif" font-size="31" fill="#111827">s</text>
+                    <text x="77" y="57" font-family="Georgia, serif" font-size="31" fill="#165dba">e</text>
+                    <text x="103" y="57" font-family="Georgia, serif" font-size="31" fill="#b4bfd0">a</text>
+                    <!-- Touch slide bar + sound-out dot under the word -->
+                    <line x1="36" y1="76" x2="140" y2="76" stroke="#d9e2ee" stroke-width="4" stroke-linecap="round" />
+                    <line x1="36" y1="76" x2="88" y2="76" stroke="#165dba" stroke-width="4" stroke-linecap="round" />
+                    <circle cx="88" cy="76" r="6.5" fill="#165dba" stroke="#ffffff" stroke-width="2" />
+                    <circle cx="60" cy="76" r="2.2" fill="#ffffff" opacity="0.85" />
+                    <path d="M 134 72 L 140 76 L 134 80" fill="none" stroke="#8ea0b8" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                  </svg>
+                </div>
+                <span class="toc-arrow" aria-hidden="true">&rarr;</span>
+              </a>
+            </li>
+
+            <li class="toc-item">
+              <a class="toc-link" href="./explorer/phonics_explorer.html">
+                <span class="toc-num" aria-hidden="true">02</span>
+                <div class="toc-body">
+                  <h3 class="toc-title">Phonics Sequence Explorer</h3>
+                  <p class="toc-desc">
+                    Treats phonics teaching order as interactive data. Pick or reorder the grapheme&ndash;phoneme
+                    links a child knows and immediately see every decodable word unlocked across 2,417 words.
+                  </p>
+                  <p class="toc-meta">Curriculum sandbox &middot; 2,417-word database &middot; Self-contained HTML</p>
+                </div>
+                <div class="toc-thumb" aria-hidden="true">
+                  <svg viewBox="0 0 176 108" xmlns="http://www.w3.org/2000/svg">
+                    <rect width="176" height="108" fill="#ffffff" />
+                    <!-- Row of taught grapheme pills -->
+                    <rect x="16" y="18" width="24" height="22" rx="5" fill="#eaf2fd" stroke="#165dba" stroke-width="1.1" />
+                    <text x="28" y="33" text-anchor="middle" font-family="Georgia, serif" font-size="13" fill="#165dba" font-weight="700">m</text>
+                    <rect x="46" y="18" width="24" height="22" rx="5" fill="#eaf2fd" stroke="#165dba" stroke-width="1.1" />
+                    <text x="58" y="33" text-anchor="middle" font-family="Georgia, serif" font-size="13" fill="#165dba" font-weight="700">a</text>
+                    <rect x="76" y="18" width="24" height="22" rx="5" fill="#eaf2fd" stroke="#165dba" stroke-width="1.1" />
+                    <text x="88" y="33" text-anchor="middle" font-family="Georgia, serif" font-size="13" fill="#165dba" font-weight="700">s</text>
+                    <rect x="106" y="18" width="24" height="22" rx="5" fill="#eaf2fd" stroke="#165dba" stroke-width="1.1" />
+                    <text x="118" y="33" text-anchor="middle" font-family="Georgia, serif" font-size="13" fill="#165dba" font-weight="700">t</text>
+                    <rect x="136" y="18" width="24" height="22" rx="5" fill="#f5f7fa" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="2.5 2" />
+                    <text x="148" y="33" text-anchor="middle" font-family="Georgia, serif" font-size="13" fill="#94a3b8">r</text>
+
+                    <!-- Cumulative unlock bars -->
+                    <rect x="16" y="54" width="44" height="9" rx="4.5" fill="#d3e5fb" />
+                    <rect x="16" y="69" width="96" height="9" rx="4.5" fill="#7fb0ee" />
+                    <rect x="16" y="84" width="144" height="9" rx="4.5" fill="#165dba" />
+                    <text x="158" y="61.5" text-anchor="end" font-family="-apple-system, sans-serif" font-size="9" fill="#526072">am · sam</text>
+                    <text x="158" y="76.5" text-anchor="end" font-family="-apple-system, sans-serif" font-size="9" fill="#526072">mat · sat</text>
+                  </svg>
+                </div>
+                <span class="toc-arrow" aria-hidden="true">&rarr;</span>
+              </a>
+            </li>
+
+            <li class="toc-item">
+              <a class="toc-link" href="./browser/phonics_word_browser.html">
+                <span class="toc-num" aria-hidden="true">03</span>
+                <div class="toc-body">
+                  <h3 class="toc-title">Phonics Word Browser</h3>
+                  <p class="toc-desc">
+                    Browse all 2,417 General American words broken down into aligned graphemes and IPA phonemes,
+                    with a live DI orthography switch and regular vs. irregular filtering.
+                  </p>
+                  <p class="toc-meta">Database viewer &middot; Grapheme&ndash;IPA alignment &middot; DI orthography</p>
+                </div>
+                <div class="toc-thumb" aria-hidden="true">
+                  <svg viewBox="0 0 176 108" xmlns="http://www.w3.org/2000/svg">
+                    <rect width="176" height="108" fill="#ffffff" />
+                    <!-- Aligned grapheme-over-IPA cells for "ship" -->
+                    <g>
+                      <rect x="20" y="24" width="44" height="60" rx="7" fill="#fafbfd" stroke="#d9e2ee" stroke-width="1.1" />
+                      <text x="42" y="50" text-anchor="middle" font-family="Georgia, serif" font-size="18" fill="#111827">sh</text>
+                      <line x1="28" y1="59" x2="56" y2="59" stroke="#e2e8f0" stroke-width="1" />
+                      <text x="42" y="74" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="11.5" fill="#165dba">/&#643;/</text>
+
+                      <rect x="70" y="24" width="36" height="60" rx="7" fill="#fafbfd" stroke="#d9e2ee" stroke-width="1.1" />
+                      <text x="88" y="50" text-anchor="middle" font-family="Georgia, serif" font-size="18" fill="#111827">i</text>
+                      <line x1="77" y1="59" x2="99" y2="59" stroke="#e2e8f0" stroke-width="1" />
+                      <text x="88" y="74" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="11.5" fill="#165dba">/&#618;/</text>
+
+                      <rect x="112" y="24" width="44" height="60" rx="7" fill="#fafbfd" stroke="#d9e2ee" stroke-width="1.1" />
+                      <text x="134" y="50" text-anchor="middle" font-family="Georgia, serif" font-size="18" fill="#111827">p</text>
+                      <line x1="120" y1="59" x2="148" y2="59" stroke="#e2e8f0" stroke-width="1" />
+                      <text x="134" y="74" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="11.5" fill="#165dba">/p/</text>
+                    </g>
+                  </svg>
+                </div>
+                <span class="toc-arrow" aria-hidden="true">&rarr;</span>
+              </a>
+            </li>
+          </ol>
+        </section>
+
+        <!-- ==================== SECTION 2: MATHEMATICS ==================== -->
+        <section class="toc-section" aria-labelledby="section-math">
+          <div class="toc-section-header">
+            <h2 id="section-math" class="toc-section-title">Mathematics</h2>
+            <span class="toc-section-count">03 works</span>
+          </div>
+
+          <ol class="toc-list">
+            <li class="toc-item">
+              <a class="toc-link" href="./math/floating-algebra.html">
+                <span class="toc-num" aria-hidden="true">01</span>
+                <div class="toc-body">
+                  <h3 class="toc-title">FloatingAlgebra<span class="title-accent">.</span></h3>
+                  <p class="toc-desc">
+                    Watch algebra move&mdash;terms cross the equals sign and fold signs in mid-air,
+                    step through whiteboard work, or build graphs on a true 1:1 grid.
+                  </p>
+                  <p class="toc-meta">Algebra 1 &middot; Exact symbolic engine &middot; TypeScript &amp; MathJax</p>
+                </div>
+                <div class="toc-thumb" aria-hidden="true">
+                  <svg viewBox="0 0 176 108" xmlns="http://www.w3.org/2000/svg">
+                    <rect width="176" height="108" fill="#ffffff" />
+                    <g stroke="#e8eff8" stroke-width="0.9">
+                      <line x1="16" y1="72" x2="160" y2="72" />
+                      <line x1="16" y1="90" x2="160" y2="90" />
+                      <line x1="88" y1="58" x2="88" y2="100" />
+                      <line x1="116" y1="58" x2="116" y2="100" />
+                      <line x1="144" y1="58" x2="144" y2="100" />
+                    </g>
+                    <line x1="76" y1="98" x2="156" y2="57" stroke="#c85a00" stroke-width="1.6" stroke-linecap="round" opacity="0.82" />
+                    <line x1="94" y1="100" x2="146" y2="54" stroke="#165dba" stroke-width="1.8" stroke-linecap="round" />
+                    <circle cx="126" cy="72" r="3.2" fill="#111827" stroke="#ffffff" stroke-width="1.2" />
+                    <path d="M 57 31 Q 87 10 118 29" fill="none" stroke="#165dba" stroke-width="1.6" stroke-dasharray="3 2.5" stroke-linecap="round" />
+                    <path d="M 114 24.5 L 119.5 29.5 L 112.8 31.2" fill="none" stroke="#165dba" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                    <rect x="78" y="10" width="18" height="13" rx="6.5" fill="#eaf2fd" stroke="#165dba" stroke-width="1" />
+                    <text x="87" y="19.5" text-anchor="middle" font-family="Georgia, serif" font-size="10.5" font-weight="700" fill="#165dba">+</text>
+                    <text x="24" y="46" font-family="Georgia, 'Times New Roman', serif" font-size="16" fill="#111827">3<tspan font-style="italic">x</tspan></text>
+                    <text x="48" y="46" font-family="Georgia, 'Times New Roman', serif" font-size="16" fill="#165dba" font-weight="700">&minus; 2</text>
+                    <text x="83" y="46" font-family="Georgia, 'Times New Roman', serif" font-size="16" fill="#526072">=</text>
+                    <text x="101" y="46" font-family="Georgia, 'Times New Roman', serif" font-size="16" fill="#111827"><tspan font-style="italic">x</tspan> + 10</text>
+                  </svg>
+                </div>
+                <span class="toc-arrow" aria-hidden="true">&rarr;</span>
+              </a>
+            </li>
+
+            <li class="toc-item">
+              <a class="toc-link" href="./math/visual-proofs.html">
+                <span class="toc-num" aria-hidden="true">02</span>
+                <div class="toc-body">
+                  <h3 class="toc-title">Visual Proofs<span class="title-accent">.</span></h3>
+                  <p class="toc-desc">
+                    Cut, move, and rearrange shapes to see why formulas work&mdash;from distribution
+                    and difference of squares to the Pythagorean theorem.
+                  </p>
+                  <p class="toc-meta">Geometry in motion &middot; Interactive sliders &middot; Pure SVG &amp; TypeScript</p>
+                </div>
+                <div class="toc-thumb" aria-hidden="true">
+                  <svg viewBox="0 0 176 108" xmlns="http://www.w3.org/2000/svg">
+                    <rect width="176" height="108" fill="#ffffff" />
+                    <g stroke="#c68600" stroke-width="1" stroke-linejoin="round" fill="#fae5b8">
+                      <polygon points="16,22 40,22 16,62" />
+                      <polygon points="40,22 80,22 80,46" />
+                      <polygon points="80,46 80,86 56,86" />
+                      <polygon points="16,62 56,86 16,86" />
+                    </g>
+                    <polygon points="40,22 80,46 56,86 16,62" fill="#dcebf9" stroke="#165dba" stroke-width="1.2" stroke-linejoin="round" />
+                    <text x="48" y="57.5" text-anchor="middle" font-family="Georgia, serif" font-size="11.5" fill="#0e4a96">
+                      <tspan font-style="italic">c</tspan><tspan baseline-shift="super" font-size="7.5">2</tspan>
+                    </text>
+                    <text x="88" y="57.5" text-anchor="middle" font-family="Georgia, serif" font-size="12" fill="#526072">=</text>
+                    <g stroke="#c68600" stroke-width="1" stroke-linejoin="round" fill="#fae5b8">
+                      <polygon points="120,22 160,22 160,46" />
+                      <polygon points="120,22 160,46 120,46" />
+                      <polygon points="96,46 120,46 120,86" />
+                      <polygon points="96,46 120,86 96,86" />
+                    </g>
+                    <rect x="96" y="22" width="24" height="24" fill="#dcebf9" stroke="#165dba" stroke-width="1.2" />
+                    <rect x="120" y="46" width="40" height="40" fill="#dcebf9" stroke="#165dba" stroke-width="1.2" />
+                    <text x="108" y="37" text-anchor="middle" font-family="Georgia, serif" font-size="9.5" fill="#0e4a96">
+                      <tspan font-style="italic">a</tspan><tspan baseline-shift="super" font-size="6.5">2</tspan>
+                    </text>
+                    <text x="140" y="69.5" text-anchor="middle" font-family="Georgia, serif" font-size="11.5" fill="#0e4a96">
+                      <tspan font-style="italic">b</tspan><tspan baseline-shift="super" font-size="7.5">2</tspan>
+                    </text>
+                  </svg>
+                </div>
+                <span class="toc-arrow" aria-hidden="true">&rarr;</span>
+              </a>
+            </li>
+
+            <li class="toc-item">
+              <a class="toc-link" href="./math/ifs-julia.html">
+                <span class="toc-num" aria-hidden="true">03</span>
+                <div class="toc-body">
+                  <h3 class="toc-title">IFS <span class="title-accent">&rlarr;</span> Julia</h3>
+                  <p class="toc-desc">
+                    See why every Julia set is an iterated function system attractor&mdash;explore
+                    conformal and affine fractals live alongside the Mandelbrot set.
+                  </p>
+                  <p class="toc-meta">Complex dynamics &middot; Real-time Canvas &middot; Zero dependencies</p>
+                </div>
+                <div class="toc-thumb toc-thumb--dark" aria-hidden="true">
+                  <canvas id="julia-preview" width="352" height="216"></canvas>
+                </div>
+                <span class="toc-arrow" aria-hidden="true">&rarr;</span>
+              </a>
+            </li>
+          </ol>
+        </section>
+      </main>
+
+      <footer class="site-footer">
+        <p>Built by <strong>Robert Sperry</strong> &middot; Every web demo runs directly in the browser with no install required.</p>
+        <div class="footer-links">
+          <a href="https://apps.apple.com/us/app/phonicspark/id6745209263" target="_blank" rel="noopener noreferrer">App Store</a>
+          <a href="https://www.dawn-spark.com/" target="_blank" rel="noopener noreferrer">dawn-spark.com</a>
+          <a href="https://x.com/rws1st/status/1962567749584159217" target="_blank" rel="noopener noreferrer">X Launch Post</a>
+        </div>
+      </footer>
+    </div>
+
+    <script>
+      (function renderJuliaPreview() {
+        const canvas = document.getElementById('julia-preview');
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return;
+
+        const w = canvas.width;
+        const h = canvas.height;
+        const img = ctx.createImageData(w, h);
+        const data = img.data;
+
+        const cr = -0.745;
+        const ci = 0.186;
+        const maxIter = 72;
+        const scale = 2.65 / h;
+
+        for (let py = 0; py < h; py++) {
+          const zy0 = (py - h * 0.5) * scale;
+          for (let px = 0; px < w; px++) {
+            let zx = (px - w * 0.5) * scale;
+            let zy = zy0;
+            let iter = 0;
+            let r2 = zx * zx + zy * zy;
+
+            while (r2 <= 16 && iter < maxIter) {
+              const nx = zx * zx - zy * zy + cr;
+              zy = 2 * zx * zy + ci;
+              zx = nx;
+              r2 = zx * zx + zy * zy;
+              iter++;
+            }
+
+            const idx = (py * w + px) * 4;
+            if (iter === maxIter) {
+              data[idx] = 12;
+              data[idx + 1] = 13;
+              data[idx + 2] = 28;
+              data[idx + 3] = 255;
+            } else {
+              const smooth = iter + 1 - Math.log(Math.log(Math.sqrt(r2))) / Math.LN2;
+              const t = Math.min(1, Math.max(0, smooth / 34));
+              const glow = Math.pow(t, 1.35);
+              const r = Math.min(255, Math.round(10 + 135 * glow + 125 * Math.pow(t, 3.2)));
+              const g = Math.min(255, Math.round(10 + 150 * glow + 70 * Math.sin(t * Math.PI)));
+              const b = Math.min(255, Math.round(18 + 235 * Math.pow(t, 0.85)));
+              data[idx] = r;
+              data[idx + 1] = g;
+              data[idx + 2] = b;
+              data[idx + 3] = 255;
+            }
+          }
+        }
+        ctx.putImageData(img, 0, 0);
+
+        let zr = 0.25;
+        let zi = 0.25;
+        let seed = 1337;
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+        for (let i = 0; i < 420; i++) {
+          seed = (seed * 1664525 + 1013904223) >>> 0;
+          const dx = zr - cr;
+          const dy = zi - ci;
+          const mag = Math.hypot(dx, dy);
+          let nr = Math.sqrt(Math.max(0, (mag + dx) * 0.5));
+          let ni = Math.sqrt(Math.max(0, (mag - dx) * 0.5)) * (dy < 0 ? -1 : 1);
+          if (seed & 1) {
+            nr = -nr;
+            ni = -ni;
+          }
+          zr = nr;
+          zi = ni;
+          if (i >= 20) {
+            const x = w * 0.5 + zr / scale;
+            const y = h * 0.5 + zi / scale;
+            if (x >= 0 && x < w && y >= 0 && y < h) {
+              ctx.fillRect(x, y, 1.4, 1.4);
+            }
+          }
+        }
+      })();
+    </script>
+  </body>
+</html>

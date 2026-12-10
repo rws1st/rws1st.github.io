@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>DawnSpark: embedded reader demo</title>
+    <style>
+      body { margin: 0; font: 16px/1.5 system-ui, sans-serif; background: #fafafa; color: #222; }
+      main { max-width: 1180px; margin: 0 auto; padding: 32px 24px 64px; }
+      dawnspark-reader { height: 760px; border-radius: 16px; overflow: hidden; box-shadow: 0 2px 20px rgba(0,0,0,.08); }
+    </style>
+    <style>.portfolio-back{display:inline-block;margin:0 0 10px;font-size:13px;font-weight:500;color:#526072;text-decoration:none;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif}.portfolio-back:hover{color:#165dba;text-decoration:underline;text-underline-offset:3px}</style>
+</head>
+  <body>
+    <main>
+      <a class="portfolio-back" href="../index.html">&larr; Portfolio</a>
+      <h1>DawnSpark</h1>
+      <p>An interactive phonics reader. This page only loads <code>dawnspark.js</code>; everything else is inside it.</p>
+      <dawnspark-reader></dawnspark-reader>
+    </main>
+    <script src="dawnspark.js"></script>
+  </body>
+</html>
