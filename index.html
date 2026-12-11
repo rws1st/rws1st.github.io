@@ -6,7 +6,7 @@
     <title>Robert Sperry · Portfolio</title>
     <meta
       name="description"
-      content="Interactive products and visual explanations for learning—early reading (PhonicSpark & DawnSpark) and mathematics (FloatingAlgebra, Visual Proofs, IFS ⇄ Julia)."
+      content="Interactive products and visual explanations for early reading (PhonicSpark & DawnSpark) and mathematics (FloatingAlgebra, Visual Proofs, IFS ⇄ Julia)."
     />
     <style>
       :root {
@@ -613,7 +613,7 @@
         <div class="identity">
           <h1 class="site-title">Robert Sperry</h1>
           <p class="site-bio">
-            Interactive products and visual explanations for learning&mdash;early reading and mathematics.
+            Interactive products and visual explanations for early reading and mathematics.
           </p>
         </div>
         <nav class="site-links" aria-label="Links">
@@ -677,7 +677,7 @@
                 </div>
               </div>
               <p>
-                A Direct Instruction phonics practice app for ages 4&ndash;7, built natively in SwiftUI.
+                A phonics practice app for ages 4&ndash;7, built natively in SwiftUI.
                 Kids slide slowly under a word to sound out each phoneme, swipe quickly to &ldquo;say it fast,&rdquo;
                 and tap a star after reading to unlock story illustrations.
               </p>
@@ -707,17 +707,18 @@
                 <div class="toc-thumb" aria-hidden="true">
                   <svg viewBox="0 0 176 108" xmlns="http://www.w3.org/2000/svg">
                     <rect width="176" height="108" fill="#ffffff" />
-                    <!-- Clean DI orthography word: s ē a (silent a faded) -->
-                    <line x1="78" y1="35.5" x2="93" y2="35.5" stroke="#165dba" stroke-width="2" stroke-linecap="round" />
-                    <text x="53" y="57" font-family="Georgia, serif" font-size="31" fill="#111827">s</text>
-                    <text x="77" y="57" font-family="Georgia, serif" font-size="31" fill="#165dba">e</text>
-                    <text x="103" y="57" font-family="Georgia, serif" font-size="31" fill="#b4bfd0">a</text>
-                    <!-- Touch slide bar + sound-out dot under the word -->
-                    <line x1="36" y1="76" x2="140" y2="76" stroke="#d9e2ee" stroke-width="4" stroke-linecap="round" />
-                    <line x1="36" y1="76" x2="88" y2="76" stroke="#165dba" stroke-width="4" stroke-linecap="round" />
-                    <circle cx="88" cy="76" r="6.5" fill="#165dba" stroke="#ffffff" stroke-width="2" />
-                    <circle cx="60" cy="76" r="2.2" fill="#ffffff" opacity="0.85" />
-                    <path d="M 134 72 L 140 76 L 134 80" fill="none" stroke="#8ea0b8" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                    <!-- Direct Instruction orthography: s ē a (shrunk muted silent a) -->
+                    <rect x="81.5" y="30.5" width="17" height="3.2" rx="0.8" fill="#165dba" />
+                    <text x="65" y="57" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif" font-size="36" font-weight="700" fill="#111827">s</text>
+                    <text x="90" y="57" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif" font-size="36" font-weight="700" fill="#165dba">e</text>
+                    <text x="112" y="57" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif" font-size="24" font-weight="700" fill="#9aa7b8">a</text>
+                    <!-- Ball-and-arrow reading line under the word -->
+                    <circle cx="37" cy="66" r="5.5" fill="#165dba" />
+                    <line x1="42" y1="66" x2="141.5" y2="66" stroke="#334155" stroke-width="1.8" stroke-linecap="round" />
+                    <path d="M 136 60.5 L 142.5 66 L 136 71.5" fill="none" stroke="#1c7c4a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+                    <!-- Sound-out dots below the arrow under pronounced letters (none under silent a) -->
+                    <circle cx="65" cy="79.5" r="3.6" fill="#111827" />
+                    <circle cx="90" cy="79.5" r="3.6" fill="#165dba" />
                   </svg>
                 </div>
                 <span class="toc-arrow" aria-hidden="true">&rarr;</span>
