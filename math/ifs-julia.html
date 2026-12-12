@@ -719,6 +719,56 @@
       ::-webkit-scrollbar-track {
         background: transparent;
       }
+      #mandelCanvas,
+      #ifsCanvas {
+        touch-action: none;
+      }
+      @media (max-width: 820px) {
+        html,
+        body {
+          height: auto;
+          overflow: auto;
+        }
+        header {
+          flex-wrap: wrap;
+          gap: 10px 12px;
+          padding: 10px 14px;
+        }
+        .header-right {
+          margin-left: auto;
+        }
+        main,
+        main.controls-open {
+          grid-template-columns: minmax(0, 1fr);
+        }
+        #leftPanel {
+          border-right: 0;
+          border-bottom: 1px solid var(--line);
+        }
+        #centerPanel {
+          padding: 10px 12px;
+        }
+        .stageFrame {
+          min-height: 360px;
+        }
+        .guide-popover {
+          top: 18px;
+          left: 18px;
+          right: 18px;
+          width: auto;
+        }
+        .guide-popover::before {
+          display: none;
+        }
+        #controls {
+          border-left: 0;
+          border-top: 1px solid var(--line);
+        }
+        footer {
+          max-height: none;
+          padding: 14px 16px;
+        }
+      }
     </style>
   </head>
   <body>

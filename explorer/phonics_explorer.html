@@ -52,6 +52,11 @@
     max-width: 1400px; margin: 0 auto; padding: 16px 28px 40px;
     display: grid; grid-template-columns: minmax(0, 1fr) 420px; gap: 24px; align-items: start;
   }
+  @media (max-width: 960px) {
+    header, .bar-inner { padding-left: 16px; padding-right: 16px; }
+    main { grid-template-columns: minmax(0, 1fr); padding: 14px 16px 32px; }
+    .words-col { position: static !important; max-height: none !important; }
+  }
   h2 { font-size: 16px; margin: 0 0 4px; }
   .hint { color: var(--muted); font-size: 13px; margin: 0 0 12px; }
   section.panel { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px; margin-bottom: 20px; }
