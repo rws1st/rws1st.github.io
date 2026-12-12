@@ -8,6 +8,21 @@
       name="description"
       content="Interactive products and visual explanations for early reading (PhonicSpark & DawnSpark) and mathematics (FloatingAlgebra, Visual Proofs, IFS ⇄ Julia)."
     />
+    <link rel="icon" href="./favicon.ico" sizes="any" />
+    <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+    <!-- Link previews (LinkedIn, Slack, iMessage, X). Image URL must be absolute. -->
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://rws1st.github.io/" />
+    <meta property="og:title" content="Robert Sperry · Portfolio" />
+    <meta
+      property="og:description"
+      content="Interactive products and visual explanations for early reading and mathematics: PhonicSpark (a shipped iPad phonics app), phonics curriculum tools, and live math visualizations."
+    />
+    <meta property="og:image" content="https://rws1st.github.io/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Robert Sperry portfolio: PhonicSpark iPad app showing the decodable sentence 'ram at sea'" />
+    <meta name="twitter:card" content="summary_large_image" />
     <style>
       :root {
         --page: #f6f8fb;
@@ -147,9 +162,9 @@
         color: var(--subtle);
       }
 
-      /* Reading background context card (placed before PhonicSpark) */
+      /* Reading background context card (placed after PhonicSpark) */
       .reading-story {
-        margin: 24px 0 26px;
+        margin: 0 0 12px;
         background: var(--paper);
         border: 1px solid var(--line);
         border-left: 3px solid var(--accent);
@@ -256,7 +271,7 @@
         border: 1px solid var(--line);
         border-radius: 16px;
         padding: 26px 28px;
-        margin-bottom: 12px;
+        margin: 24px 0 20px;
         box-shadow: 0 10px 28px rgba(17, 24, 39, 0.07);
       }
 
@@ -628,45 +643,8 @@
         <section class="toc-section" aria-labelledby="section-reading">
           <div class="toc-section-header">
             <h2 id="section-reading" class="toc-section-title">Reading</h2>
-            <span class="toc-section-count">Shipped app + 03 web tools</span>
+            <span class="toc-section-count">Shipped app + 3 web tools</span>
           </div>
-
-          <article class="reading-story" id="reading-story" aria-label="PhonicSpark background">
-            <p class="story-kicker">PhonicSpark Background</p>
-            <div class="story-body" id="reading-story-body">
-              <p>
-                This project started when I used <em>Teach Your Child to Read in 100 Easy Lessons</em> to teach my two
-                children to read. While they were learning with its special orthography, they couldn&rsquo;t read other
-                books yet because regular print lacked those phonics cues. I wanted to close that gap with a dynamic
-                reading experience that used the same orthography and never went beyond what a child already knew. Years
-                ago I corresponded and spoke with the book&rsquo;s lead author, Siegfried Engelmann, and tried to get
-                Amazon to build a &ldquo;Kindle Primer.&rdquo; At one point I had a developer and a designer working on
-                it, but the managers supporting the project left Amazon faster than I could win over new management.
-              </p>
-              <p>
-                Later, through my company DawnSpark, I built PhonicSpark. I designed it as a practice app rather than a
-                teaching app, so it works alongside <em>100 Easy Lessons</em> instead of competing with it. My marketing plan
-                was to work with the book&rsquo;s authors and rights holders. I hoped they would help with promotion and distribution,
-                perhaps by bundling an insert with the book. To prepare, I went to the National Institute for Direct Instruction (NIFDI).
-                There I took a one-day course on teaching <em>100 Easy Lessons</em> and the full-week course on teaching
-                <em>Reading Mastery</em> for kindergarten. I practiced delivering the DI script and giving feedback alongside
-                teachers from the UK, Australia, and the Baltimore Curriculum Project. Teachers from around the world and several
-                long-time DI researchers gave me enthusiastic and very useful feedback on the app.
-              </p>
-              <p>
-                I met three times with co-author
-                <a href="https://startreading.com/author/" target="_blank" rel="noopener noreferrer">Dr. Phyllis Haddox</a> and
-                Dr. Kurt Engelmann, Siegfried&rsquo;s son, to explore working together. In the end, Dr. Engelmann decided to pursue
-                his own app plans, and we weren&rsquo;t able to reach an agreement. Even so, it was a great experience.
-              </p>
-            </div>
-            <button class="story-toggle" id="story-toggle" type="button" aria-expanded="false" aria-controls="reading-story-body">
-              <span>Read full story</span>
-              <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M4 6l4 4 4-4" />
-              </svg>
-            </button>
-          </article>
 
           <section class="featured" aria-label="PhonicSpark iPad App">
             <div>
@@ -691,6 +669,37 @@
               <img src="./phonicspark/assets/shot-3-ram-at-sea.jpg" alt="PhonicSpark iPad screenshot: ram at sea" />
             </a>
           </section>
+
+          <article class="reading-story" id="reading-story" aria-label="PhonicSpark background">
+            <p class="story-kicker">PhonicSpark Background</p>
+            <div class="story-body" id="reading-story-body">
+              <p>
+                This project started when I used <em>Teach Your Child to Read in 100 Easy Lessons</em> to teach my two
+                children to read. While they were learning with its special orthography, they couldn&rsquo;t read other
+                books yet because regular print lacked those phonics cues. I wanted to close that gap with a dynamic
+                reading experience that used the same orthography and never went beyond what a child already knew. Years
+                ago I corresponded and spoke with the book&rsquo;s lead author, Siegfried Engelmann, and proposed a
+                &ldquo;Kindle Primer&rdquo; to Amazon, where a developer and designer worked on it for a time.
+              </p>
+              <p>
+                Later, through my company DawnSpark, I built PhonicSpark. I designed it as a practice app rather than a
+                teaching app, so it works alongside <em>100 Easy Lessons</em> instead of competing with it. I trained at
+                the National Institute for Direct Instruction (NIFDI), taking the one-day course on teaching
+                <em>100 Easy Lessons</em> and the full-week course on teaching <em>Reading Mastery</em> for kindergarten.
+                I practiced delivering the DI script and giving feedback alongside teachers from the UK, Australia, and
+                the Baltimore Curriculum Project. I also met three times with co-author
+                <a href="https://startreading.com/author/" target="_blank" rel="noopener noreferrer">Dr. Phyllis Haddox</a>
+                and Dr. Kurt Engelmann, Siegfried&rsquo;s son, to explore working together. Teachers from around the
+                world and several long-time DI researchers gave me enthusiastic and very useful feedback on the app.
+              </p>
+            </div>
+            <button class="story-toggle" id="story-toggle" type="button" aria-expanded="false" aria-controls="reading-story-body">
+              <span>Read full story</span>
+              <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M4 6l4 4 4-4" />
+              </svg>
+            </button>
+          </article>
 
           <p class="sub-label">Interactive Reading Tools</p>
           <ol class="toc-list">
@@ -807,7 +816,7 @@
         <section class="toc-section" aria-labelledby="section-math">
           <div class="toc-section-header">
             <h2 id="section-math" class="toc-section-title">Mathematics</h2>
-            <span class="toc-section-count">03 works</span>
+            <span class="toc-section-count">3 works</span>
           </div>
 
           <ol class="toc-list">
