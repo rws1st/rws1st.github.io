@@ -24,7 +24,28 @@
   header { max-width: 1400px; margin: 0 auto; padding: 28px 28px 8px; }
   h1 { margin: 0 0 8px; font-family: Georgia, "Iowan Old Style", "Palatino Linotype", "Times New Roman", serif; font-size: 30px; font-weight: 400; letter-spacing: -0.02em; line-height: 1.15; }
   .intro { max-width: 860px; margin: 0 0 6px; }
-  .credit { color: var(--muted); font-size: 13px; margin: 0; max-width: 860px; }
+  .try-it { max-width: 860px; margin: 0 0 8px; font-size: 14.5px; color: var(--ink); }
+  .about-model { max-width: 860px; margin: 2px 0 4px; }
+  .about-model summary {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 13px; font-weight: 600; color: var(--accent);
+    cursor: pointer; user-select: none; list-style: none; padding: 3px 0;
+  }
+  .about-model summary::-webkit-details-marker { display: none; }
+  .about-model summary::after {
+    content: "▾"; font-size: 12px; transition: transform 0.2s ease; display: inline-block;
+  }
+  .about-model[open] summary::after { transform: rotate(180deg); }
+  .about-model summary:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .about-body {
+    margin-top: 8px; padding: 14px 18px;
+    background: var(--card); border: 1px solid var(--line); border-left: 3px solid var(--accent);
+    border-radius: 10px; font-size: 13.5px; line-height: 1.58; color: var(--muted);
+  }
+  .about-body p { margin: 0 0 10px; }
+  .about-body p:last-child { margin-bottom: 0; }
+  .about-body b { color: var(--ink); }
+  .about-body a { color: var(--accent); }
 
   .bar {
     position: sticky; top: 0; z-index: 10; background: rgba(246,248,251,0.94);
@@ -135,20 +156,33 @@
       <a class="portfolio-back" href="../index.html">&larr; Portfolio</a>
   <h1>Phonics Sequence Explorer</h1>
   <p class="intro">
-    Children learn to read one <b>link</b> at a time: a <b>grapheme</b> (the letters they see) paired with
-    a <b>phoneme</b> (the sound those letters make). One grapheme can make several sounds, and one sound can
-    be spelled several ways, so a child who knows <i>c</i> only as /k/ can't yet read <i>grace</i>.
-    This page treats the teaching sequence as data: choose the links a child knows to see every word
-    in the DawnSpark word list they can potentially read. That word list can then be given to an LLM
-    to generate custom decodable stories built strictly from what the child already knows.
+    Every new letter&ndash;sound relationship makes more words available to a beginning reader.
+    This tool explores how teaching order affects the vocabulary available for reading practice,
+    producing a decodable word list you can also give to an LLM to generate custom stories.
   </p>
-  <p class="credit">
-    Default order: the pronunciation guide of <i>Teach Your Child to Read in 100 Easy Lessons</i>
-    (Engelmann, Haddox &amp; Bruner), with the extra links the DawnSpark app uses placed where it first
-    uses them. Pronunciations are General American. Letters are shown in DI (Direct Instruction)
-    orthography, as printed in the book: macrons on long vowels and small silent letters.
-    Companion page: <a href="../browser/phonics_word_browser.html">Phonics Word Browser</a>, every word in the list broken into graphemes and phonemes.
+  <p class="try-it">
+    <b>Try it:</b> Select step <b>9</b>, then step <b>10</b>. Adding the short <i>i</i> sound expands the
+    vocabulary from 26 to 36 decodable words.
   </p>
+  <details class="about-model">
+    <summary>About the model</summary>
+    <div class="about-body">
+      <p>
+        Children learn to read one <b>link</b> at a time: a <b>grapheme</b> (the letters they see) paired with
+        a <b>phoneme</b> (the sound those letters make). One grapheme can make several sounds, and one sound can
+        be spelled several ways, so a child who knows <i>c</i> only as /k/ can&rsquo;t yet decode <i>grace</i>.
+        Choosing the links a child knows filters the DawnSpark word list down to every word built strictly
+        from those links.
+      </p>
+      <p>
+        Default order: the pronunciation guide of <i>Teach Your Child to Read in 100 Easy Lessons</i>
+        (Engelmann, Haddox &amp; Bruner), with the extra links the DawnSpark app uses placed where it first
+        uses them. Pronunciations are General American. Letters are shown in DI (Direct Instruction)
+        orthography, as printed in the book: macrons on long vowels and small silent letters.
+        Companion page: <a href="../browser/phonics_word_browser.html">Phonics Word Browser</a>, every word in the list broken into graphemes and phonemes.
+      </p>
+    </div>
+  </details>
 </header>
 
 <div class="bar">
@@ -200,7 +234,7 @@
         <div class="words" id="new-words"></div>
         <div style="height:16px"></div>
       </div>
-      <h2>All readable words <span class="count" id="all-count"></span></h2>
+      <h2>All decodable words <span class="count" id="all-count"></span></h2>
       <div class="words" id="all-words"></div>
       <div class="legend">
         <span><span style="font-size:.75em;opacity:.72">e</span> silent letter</span>
@@ -384,7 +418,7 @@ function renderWords() {
   document.getElementById('knows').innerHTML =
     `Child knows <b>${nG}</b> graphemes<span class="sep">·</span><b>${nP}</b> sounds` +
     `<span class="sep">·</span><b>${sel.length}</b> links<span class="sep">·</span>` +
-    `can read <b>${readable.length}</b> words`;
+    `<b>${readable.length}</b> decodable ${readable.length === 1 ? 'word' : 'words'}`;
 }
 
 function render() {
