@@ -26,6 +26,9 @@
       color: var(--ink);
       font-weight: 600;
     }
+    .export-row {
+      display: none !important;
+    }
   </style>
 </head>
 <body><div class="page-shell player-shell"><header class="masthead"><div class="masthead-brand"><a class="portfolio-back" href="../index.html">&larr; Portfolio</a><h1 class="wordmark-heading"><a class="wordmark" href="floating-algebra.html">Floating<span>Algebra</span><span class="wordmark-dot">.</span></a></h1><p class="masthead-inspiration">Inspired by Caltech&#8217;s <cite>The Mechanical Universe</cite> series and the Manim library.</p></div><span class="release">Algebra 1</span></header><main>
@@ -41,7 +44,7 @@
 <div class="transport"><div class="transport-buttons"><button id="previous" aria-label="Previous state" disabled>←</button><button id="play" class="primary" disabled>Play</button><button id="next" aria-label="Next state" disabled>→</button></div></div>
 <div class="scrubber"><label class="visually-hidden" for="progress">Timeline</label><div class="scrubber-track"><input id="progress" type="range" min="0" max="1000" step="1" value="0" disabled/><div id="timeline-markers" class="timeline-markers" role="group" aria-label="Step markers"></div></div><output id="time-readout" for="progress">0:00 / 0:00</output></div><p id="player-status" role="status">Preparing retained states…</p></section>
 <dialog id="settings-dialog" class="settings-dialog" aria-labelledby="settings-dialog-title">
-<div class="settings-dialog-header"><div><h2 id="settings-dialog-title">Presentation settings</h2><p>Timing, colors, explanations, and treatments.</p></div><button id="settings-close" type="button" aria-label="Close settings" title="Close">✕</button></div>
+<div class="settings-dialog-header"><div><h2 id="settings-dialog-title">Presentation settings</h2><p>Timing, motion style, and explanations.</p></div><button id="settings-close" type="button" aria-label="Close settings" title="Close">✕</button></div>
 <div id="presentation-settings" class="settings-dialog-body">
 <div class="configuration-grid">
 <label for="action-duration">Action duration (seconds)<input id="action-duration" type="number" min="0.1" max="30" step="0.1" value="2.8"/></label>
@@ -52,15 +55,15 @@
 <label class="configuration-check"><input id="show-rule-names" type="checkbox"/> Show rule names</label>
 <label class="configuration-check"><input id="show-check-row" type="checkbox" checked/> Check the solution (Formal)</label>
 <label for="tile-threshold" hidden>Maximum tiles before grouping (Geometric)<input id="tile-threshold" type="number" min="1" max="100" step="1" value="12"/></label>
-<label for="treatment-operation">Operation<select id="treatment-operation"></select></label>
-<label for="treatment-select">Treatment for this mode<select id="treatment-select"></select></label>
-<p id="treatment-note"></p>
+<label for="treatment-operation" hidden>Operation<select id="treatment-operation"></select></label>
+<label for="treatment-select" hidden>Treatment for this mode<select id="treatment-select"></select></label>
+<p id="treatment-note" hidden></p>
 </div>
 <fieldset class="swap-settings" hidden><legend>Arithmetic swap · development</legend><p>How the operands hand over to their result in Floating mode (3·2 → 6, −6 + 4 → −2, 12/2 → 6). A test ground for ideas: kept in this browser only, not in saved settings or runs. The checks cover every arithmetic swap in the current example.</p><div id="swap-controls" class="swap-grid"></div></fieldset>
-<fieldset class="color-settings"><legend>Site colors</legend><p>Black text, white reading surfaces, blue highlights, and a light blue theme by default. Changes apply immediately.</p><div id="color-settings" class="color-grid"></div><button id="reset-colors" type="button">Reset colors</button></fieldset>
-<div class="configuration-files"><button id="export-profile-json">Save settings · JSON</button><button id="export-profile-yaml">Save settings · YAML</button><label class="import-label">Load settings<input id="import-profile" type="file" accept=".json,.yaml,.yml,application/json,application/yaml,text/yaml"/></label><button id="reset-profile">Reset settings</button></div>
+<fieldset class="color-settings" hidden><legend>Site colors</legend><p>Black text, white reading surfaces, blue highlights, and a light blue theme by default. Changes apply immediately.</p><div id="color-settings" class="color-grid"></div><button id="reset-colors" type="button">Reset colors</button></fieldset>
+<div class="configuration-files"><button id="export-profile-json" hidden>Save settings · JSON</button><button id="export-profile-yaml" hidden>Save settings · YAML</button><label class="import-label" hidden>Load settings<input id="import-profile" type="file" accept=".json,.yaml,.yml,application/json,application/yaml,text/yaml"/></label><button id="reset-profile">Reset settings</button></div>
 <p id="configuration-status" role="status"></p>
 </div></dialog>
-<section class="record-section"><details id="formal-record"><summary>Show why · the complete formal record <span>Every atomic operation stays available.</span></summary><div id="record-steps"></div><details id="rule-reference" class="nested-reference"><summary>Rules reference <span>The name shown for each step, with other names in common use.</span></summary><div id="rule-table"></div></details><div class="export-row"><p>Keep the states, presentation choices, scores, and playback record together.</p><div class="export-actions"><button id="export-run" disabled>Export this run</button><label class="import-label">Restore a run<input id="import-run" type="file" accept="application/json,.json"/></label></div></div></details></section>
+<section class="record-section"><details id="formal-record"><summary>Show why · the complete formal record</summary><div id="record-steps"></div><details id="rule-reference" class="nested-reference"><summary>Rules reference <span>The name shown for each step, with other names in common use.</span></summary><div id="rule-table"></div></details><div class="export-row" hidden><p>Keep the states, presentation choices, scores, and playback record together.</p><div class="export-actions"><button id="export-run" disabled>Export this run</button><label class="import-label">Restore a run<input id="import-run" type="file" accept="application/json,.json"/></label></div></div></details></section>
 <section class="attempt-section"><div class="section-heading"><div><p class="eyebrow">Conditions remain part of the mathematics</p><h2>Some operations need a pause.</h2></div></div><div id="attempts" class="domain-grid"></div></section>
-</main><footer><div>Floating Algebra · Browser mathematics</div><a href="static.html">Static core reference</a><a href="THIRD-PARTY-NOTICES.md">Credits & licenses ↗</a></footer></div></body></html>
+</main><footer><div>Floating Algebra · Browser mathematics</div><a href="../index.html">Back to portfolio</a><a href="THIRD-PARTY-NOTICES.md">Credits & licenses ↗</a></footer></div></body></html>

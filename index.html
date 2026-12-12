@@ -35,6 +35,7 @@
         --line: #d9e2ee;
         --line-strong: #bcc9dc;
         --accent: #165dba;
+        --accent-hover: #0e4a96;
         --accent-soft: #eaf2fd;
         --good: #1c7c4a;
         --good-soft: #e3f4ea;
@@ -182,29 +183,6 @@
         color: var(--accent);
       }
 
-      .story-body {
-        position: relative;
-        max-height: calc(6 * 1.68 * 14.5px);
-        overflow: hidden;
-        transition: max-height 0.35s ease;
-      }
-
-      .story-body::after {
-        content: '';
-        position: absolute;
-        left: 0;
-        right: 0;
-        bottom: 0;
-        height: 44px;
-        background: linear-gradient(to bottom, rgba(255, 255, 255, 0), var(--paper) 92%);
-        pointer-events: none;
-        transition: opacity 0.25s ease;
-      }
-
-      .reading-story.is-expanded .story-body::after {
-        opacity: 0;
-      }
-
       .reading-story p {
         margin: 0 0 13px;
         font-size: 14.5px;
@@ -213,6 +191,7 @@
         max-width: 74ch;
       }
 
+      .reading-story > p,
       .story-body p:last-child {
         margin-bottom: 0;
       }
@@ -233,8 +212,18 @@
         transition: color 0.15s ease;
       }
 
+      .story-toggle::-webkit-details-marker,
+      .story-less,
+      .story-body[open] .story-more {
+        display: none;
+      }
+
+      .story-body[open] .story-less {
+        display: inline;
+      }
+
       .story-toggle:hover {
-        color: var(--accent-hover);
+        text-decoration: underline;
       }
 
       .story-toggle:focus-visible {
@@ -246,7 +235,7 @@
         transition: transform 0.25s ease;
       }
 
-      .reading-story.is-expanded .story-toggle svg {
+      .story-body[open] .story-toggle svg {
         transform: rotate(180deg);
       }
 
@@ -670,35 +659,37 @@
             </a>
           </section>
 
-          <article class="reading-story" id="reading-story" aria-label="PhonicSpark background">
-            <p class="story-kicker">PhonicSpark Background</p>
-            <div class="story-body" id="reading-story-body">
+          <article class="reading-story" id="reading-story" aria-labelledby="story-title">
+            <h3 class="story-kicker" id="story-title">Why I built PhonicSpark</h3>
+            <p>
+              While teaching my two children to read using <em>Teach Your Child to Read in 100 Easy Lessons</em>,
+              I discovered a gap. They needed more reading practice, but other books lacked the familiar phonics
+              cues and introduced sounds they hadn&rsquo;t learned yet. I built PhonicSpark to provide additional
+              stories matched to each lesson.
+            </p>
+            <details class="story-body" id="reading-story-body">
+              <summary class="story-toggle" id="story-toggle">
+                <span class="story-more">Read the full story</span>
+                <span class="story-less">Show less</span>
+                <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M4 6l4 4 4-4" />
+                </svg>
+              </summary>
               <p>
-                This project started when I used <em>Teach Your Child to Read in 100 Easy Lessons</em> to teach my two
-                children to read. While they were learning with its special orthography, they couldn&rsquo;t read other
-                books yet because regular print lacked those phonics cues. I wanted to close that gap with a dynamic
-                reading experience that used the same orthography and never went beyond what a child already knew. Years
-                ago I corresponded and spoke with the book&rsquo;s lead author, Siegfried Engelmann, and proposed a
-                &ldquo;Kindle Primer&rdquo; to Amazon, where a developer and designer worked on it for a time.
+                My interest in Direct Instruction led me to correspond with the book&rsquo;s lead author,
+                Siegfried Engelmann. Years later, I trained at the National Institute for Direct Instruction
+                (NIFDI), completing courses in teaching <em>100 Easy Lessons</em> and kindergarten
+                <em>Reading Mastery</em>, where I practiced delivering lessons and corrective feedback
+                alongside experienced educators.
               </p>
               <p>
-                Later, through my company DawnSpark, I built PhonicSpark. I designed it as a practice app rather than a
-                teaching app, so it works alongside <em>100 Easy Lessons</em> instead of competing with it. I trained at
-                the National Institute for Direct Instruction (NIFDI), taking the one-day course on teaching
-                <em>100 Easy Lessons</em> and the full-week course on teaching <em>Reading Mastery</em> for kindergarten.
-                I practiced delivering the DI script and giving feedback alongside teachers from the UK, Australia, and
-                the Baltimore Curriculum Project. I also met three times with co-author
+                Through my company, DawnSpark, I designed PhonicSpark as a practice companion to the original
+                curriculum. I met several times with co-author
                 <a href="https://startreading.com/author/" target="_blank" rel="noopener noreferrer">Dr. Phyllis Haddox</a>
-                and Dr. Kurt Engelmann, Siegfried&rsquo;s son, to explore working together. Teachers from around the
-                world and several long-time DI researchers gave me enthusiastic and very useful feedback on the app.
+                and Dr. Kurt Engelmann to explore collaboration and received valuable feedback on the app
+                from teachers and longtime Direct Instruction researchers.
               </p>
-            </div>
-            <button class="story-toggle" id="story-toggle" type="button" aria-expanded="false" aria-controls="reading-story-body">
-              <span>Read full story</span>
-              <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M4 6l4 4 4-4" />
-              </svg>
-            </button>
+            </details>
           </article>
 
           <p class="sub-label">Interactive Reading Tools</p>
@@ -709,7 +700,7 @@
                 <div class="toc-body">
                   <h3 class="toc-title">DawnSpark Web Reader</h3>
                   <p class="toc-desc">
-                    Try the PhonicSpark touch &amp; audio reading engine right in Chrome&mdash;plain TypeScript
+                    Try the PhonicSpark touch &amp; audio reading engine right in Chrome. Built in plain TypeScript
                     with Web Audio A/B crossfades, SwiftUI spring physics, and Direct Instruction orthography.
                   </p>
                   <p class="toc-meta">Live browser demo &middot; TypeScript &amp; Web Audio &middot; Single offline bundle</p>
@@ -826,7 +817,7 @@
                 <div class="toc-body">
                   <h3 class="toc-title">FloatingAlgebra<span class="title-accent">.</span></h3>
                   <p class="toc-desc">
-                    Watch algebra move&mdash;terms cross the equals sign and fold signs in mid-air,
+                    Watch algebra move as terms cross the equals sign and fold signs in mid-air,
                     step through whiteboard work, or build graphs on a true 1:1 grid.
                   </p>
                   <p class="toc-meta">Algebra 1 &middot; Exact symbolic engine &middot; TypeScript &amp; MathJax</p>
@@ -864,7 +855,7 @@
                 <div class="toc-body">
                   <h3 class="toc-title">Visual Proofs<span class="title-accent">.</span></h3>
                   <p class="toc-desc">
-                    Cut, move, and rearrange shapes to see why formulas work&mdash;from distribution
+                    Cut, move, and rearrange shapes to see why formulas work, from distribution
                     and difference of squares to the Pythagorean theorem.
                   </p>
                   <p class="toc-meta">Geometry in motion &middot; Interactive sliders &middot; Pure SVG &amp; TypeScript</p>
@@ -909,7 +900,7 @@
                 <div class="toc-body">
                   <h3 class="toc-title">IFS <span class="title-accent">&rlarr;</span> Julia</h3>
                   <p class="toc-desc">
-                    See why every Julia set is an iterated function system attractor&mdash;explore
+                    See why every Julia set is an iterated function system attractor. Explore
                     conformal and affine fractals live alongside the Mandelbrot set.
                   </p>
                   <p class="toc-meta">Complex dynamics &middot; Real-time Canvas &middot; Zero dependencies</p>
@@ -1014,26 +1005,6 @@
             }
           }
         }
-      })();
-
-      (function initStoryToggle() {
-        const card = document.getElementById('reading-story');
-        const body = document.getElementById('reading-story-body');
-        const btn = document.getElementById('story-toggle');
-        if (!card || !body || !btn) return;
-        const label = btn.querySelector('span');
-        btn.addEventListener('click', () => {
-          const expanded = !card.classList.contains('is-expanded');
-          card.classList.toggle('is-expanded', expanded);
-          btn.setAttribute('aria-expanded', String(expanded));
-          if (label) label.textContent = expanded ? 'Show less' : 'Read full story';
-          body.style.maxHeight = expanded ? `${body.scrollHeight}px` : '';
-        });
-        window.addEventListener('resize', () => {
-          if (card.classList.contains('is-expanded')) {
-            body.style.maxHeight = `${body.scrollHeight}px`;
-          }
-        });
       })();
     </script>
   </body>
