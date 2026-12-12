@@ -115,12 +115,6 @@
         align-items: center;
         gap: 12px;
       }
-      #hud {
-        color: var(--subtle);
-        font-size: 12px;
-        font-variant-numeric: tabular-nums;
-        white-space: nowrap;
-      }
       .help-btn {
         display: inline-flex;
         align-items: center;
@@ -785,7 +779,6 @@
         <button data-v="overlay" class="active">Overlay</button>
       </div>
       <div class="header-right">
-        <div id="hud"></div>
         <button class="help-btn" id="guideToggle" type="button" title="How to explore">
           ? Guide
         </button>
@@ -1747,7 +1740,6 @@ void main(){
           renderMandel();
           L.dirty = false;
         }
-        updateHUD();
         requestAnimationFrame(frame);
       }
 
@@ -2206,15 +2198,6 @@ void main(){
             )
             .join("");
         } else el.innerHTML = "";
-      }
-      function updateHUD() {
-        const pts =
-          R.totalPts > 1e6
-            ? (R.totalPts / 1e6).toFixed(1) + "M"
-            : ((R.totalPts / 1e3) | 0) + "k";
-        $("hud").textContent = `${pts} pts · ${(
-          1000 / Math.max(1, dtEMA)
-        ).toFixed(0)} fps`;
       }
       function updateInfo() {
         $("infoText").innerHTML =
