@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><title>Floating Algebra · Algebra in motion</title><link rel="icon" href="../favicon.ico" sizes="any"/><link rel="apple-touch-icon" href="../apple-touch-icon.png"/>
+<html lang="en"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><title>FloatingAlgebra · Algebra in motion</title><link rel="icon" href="../favicon.ico" sizes="any"/><link rel="apple-touch-icon" href="../apple-touch-icon.png"/>
 <script>window.MathJax={loader:{paths:{fonts:new URL('vendor/@mathjax',document.baseURI).href}},startup:{typeset:false},output:{font:'mathjax-newcm',displayOverflow:'overflow',linebreaks:{inline:false}},svg:{fontCache:'none'},options:{enableMenu:false,enableExplorer:false,enableSpeech:false,enableBraille:false,enableEnrichment:false,enableComplexity:false,menuOptions:{settings:{enrich:false,speech:false,braille:false,collapsible:false,inTabOrder:false}}}};</script>
 <script defer src="vendor/mathjax/mml-svg.js"></script>  <script defer src="./assets/floating-algebra-E1TSQVn-.js"></script>
   <link rel="stylesheet" href="./assets/style-CCVdsRy7.css">
@@ -29,9 +29,22 @@
     .export-row {
       display: none !important;
     }
+    a.release {
+      text-decoration: none;
+      transition: color 0.15s ease;
+    }
+    a.release:hover,
+    a.release:focus-visible {
+      color: var(--accent);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+    .player-shell main {
+      padding-bottom: 44px;
+    }
   </style>
 </head>
-<body><div class="page-shell player-shell"><header class="masthead"><div class="masthead-brand"><a class="portfolio-back" href="../index.html">&larr; Portfolio</a><h1 class="wordmark-heading"><a class="wordmark" href="floating-algebra.html">Floating<span>Algebra</span><span class="wordmark-dot">.</span></a></h1><p class="masthead-inspiration">Inspired by Caltech&#8217;s <cite>The Mechanical Universe</cite> series and the Manim library.</p></div><span class="release">Algebra 1</span></header><main>
+<body><div class="page-shell player-shell"><header class="masthead"><div class="masthead-brand"><a class="portfolio-back" href="../index.html">&larr; Portfolio</a><h1 class="wordmark-heading"><a class="wordmark" href="floating-algebra.html">Floating<span>Algebra</span><span class="wordmark-dot">.</span></a></h1><p class="masthead-inspiration">Inspired by Caltech&#8217;s <cite>The Mechanical Universe</cite> series and the Manim library.</p></div><a class="release" href="THIRD-PARTY-NOTICES.md">Credits &amp; licenses ↗</a></header><main>
 <section class="page-intro" aria-label="About FloatingAlgebra"><p>Static algebra solutions leave students to work out what changed between each step. FloatingAlgebra explores whether continuous motion can make those transformations easier to understand.</p><p>Press <strong>Play</strong> to begin, or select <strong>Explore</strong> to manipulate the equation yourself.</p></section>
 <section class="studio" aria-labelledby="studio-title"><div class="studio-top"><div class="problem-bar"><div class="problem-source" role="group" aria-label="Problem source"><button id="source-examples" type="button" aria-pressed="true" aria-controls="examples-panel">Examples</button><button id="source-custom" type="button" aria-pressed="false" aria-controls="equation-entry">Type your own</button></div><div id="examples-panel" class="examples-panel"><label class="visually-hidden" for="lesson-select">Choose a worked example</label><select id="lesson-select" aria-label="Choose a worked example" disabled></select></div><div id="equation-entry" class="entry-panel" hidden></div></div><div class="studio-modes"><div class="mode-control" role="group" aria-label="Workspace mode"><button id="floating-mode" aria-pressed="true" aria-controls="presentation-workspace">Floating</button><button id="formal-mode" aria-pressed="false" aria-controls="presentation-workspace">Formal</button><button id="geometric-mode" aria-pressed="false" aria-controls="presentation-workspace" disabled hidden>Geometric</button><button id="graph-mode" aria-pressed="false" aria-controls="presentation-workspace" disabled>Graph</button><button id="explore-mode" aria-pressed="false" aria-controls="explore-workspace" title="Drag terms and choose your own moves" disabled>Explore</button></div></div></div>
 <h2 id="studio-title" class="visually-hidden">Preparing the equation…</h2>
@@ -66,4 +79,4 @@
 </div></dialog>
 <section class="record-section"><details id="formal-record"><summary>Show why · the complete formal record</summary><div id="record-steps"></div><details id="rule-reference" class="nested-reference"><summary>Rules reference <span>The name shown for each step, with other names in common use.</span></summary><div id="rule-table"></div></details><div class="export-row" hidden><p>Keep the states, presentation choices, scores, and playback record together.</p><div class="export-actions"><button id="export-run" disabled>Export this run</button><label class="import-label">Restore a run<input id="import-run" type="file" accept="application/json,.json"/></label></div></div></details></section>
 <section class="attempt-section"><div class="section-heading"><div><p class="eyebrow">Conditions remain part of the mathematics</p><h2>Some operations need a pause.</h2></div></div><div id="attempts" class="domain-grid"></div></section>
-</main><footer><div>Floating Algebra · Browser mathematics</div><a href="../index.html">Back to portfolio</a><a href="THIRD-PARTY-NOTICES.md">Credits & licenses ↗</a></footer></div></body></html>
+</main></div></body></html>
