@@ -1,17 +1,10 @@
-# Robert Sperry — Portfolio
+# Robert Sperry · Portfolio
 
-Unified static portfolio published to `https://rws1st.github.io/`.
+Static portfolio published to `https://rws1st.github.io/`.
 
-- **Reading** (`phonicspark/`, `web-port/`, `explorer/`, `browser/`): synced from `DawnSpark/Web/Portfolio/`.
-- **Mathematics** (`math/`): synced from `FloatingAlgebra/p1-core/dist/`.
+- **Reading** (`phonicspark/`, `web-port/`, `explorer/`, `browser/`): PhonicSpark showcase, DawnSpark Web Reader, Phonics Sequence Explorer, and Phonics Word Browser.
+- **Mathematics** (`math/`): FloatingAlgebra, Visual Proofs, and IFS ⇄ Julia.
 
-## Refreshing after changes in DawnSpark or FloatingAlgebra
+## Editing & publishing
 
-```bash
-python3 sync.py
-git add -A
-git commit -m "Update portfolio builds"
-git push
-```
-
-Both `DawnSpark` and `FloatingAlgebra` source repositories stay completely independent (and can remain private). Only their static browser-ready builds are copied into this repository.
+Edit pages directly in this repository and push to `main` to deploy via GitHub Pages. When rebuilding compiled bundles from `FloatingAlgebra` (`p1-core/dist/assets/`), copy only the updated JS/CSS files into `math/assets/` and update the asset paths in `math/floating-algebra.html` (or `math/visual-proofs.html`) so portfolio-specific HTML edits stay intact.
