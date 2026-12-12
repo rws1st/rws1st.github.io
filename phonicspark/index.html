@@ -5,17 +5,19 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PhonicSpark — Interactive Decodable Reader for iPad</title>
 <meta name="description" content="PhonicSpark is a shipped iPad decodable reading app built to accompany Teach Your Child to Read in 100 Easy Lessons — featuring Direct Instruction orthography, dual-speed touch audio, and unlockable story artwork.">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
 <style>
   :root {
-    --bg: #f7f7f5;
+    --bg: #f6f8fb;
     --surface: #ffffff;
-    --surface-soft: #fafaf8;
-    --ink: #1c1f26;
-    --muted: #5f6674;
-    --line: #e2e3e0;
-    --accent: #2b62d9;
-    --accent-dark: #1f4db5;
-    --accent-soft: #e8eefc;
+    --surface-soft: #fafbfd;
+    --ink: #111827;
+    --muted: #526072;
+    --line: #d9e2ee;
+    --accent: #165dba;
+    --accent-dark: #0e4a96;
+    --accent-soft: #eaf2fd;
     --gold: #b87408;
     --gold-soft: #fdf3df;
     --good: #1c7c4a;
@@ -43,7 +45,7 @@
   /* ---------- Top bar ---------- */
   .topbar {
     position: sticky; top: 0; z-index: 20;
-    background: rgba(247, 247, 245, 0.92);
+    background: rgba(246, 248, 251, 0.94);
     backdrop-filter: blur(8px);
     border-bottom: 1px solid var(--line);
   }
@@ -99,7 +101,8 @@
     box-shadow: 0 8px 20px rgba(20, 24, 34, 0.16);
   }
   h1 {
-    margin: 0; font-size: clamp(32px, 4.2vw, 44px); line-height: 1.1;
+    margin: 0; font-family: Georgia, "Iowan Old Style", "Palatino Linotype", "Times New Roman", serif;
+    font-size: clamp(32px, 4.2vw, 44px); font-weight: 400; line-height: 1.1;
     letter-spacing: -0.025em;
   }
   .hero-sub {
@@ -151,31 +154,6 @@
   .ipad-screen img, .ipad-screen video {
     width: 100%; height: auto; display: block;
   }
-  .ipad-caption {
-    margin: 12px 4px 0;
-    font-size: 13px; color: var(--muted); text-align: center;
-  }
-
-  /* ---------- Snapshot strip ---------- */
-  .strip {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 12px;
-    margin: 12px 0 56px;
-  }
-  .stat {
-    background: var(--surface);
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
-    padding: 16px 18px;
-    box-shadow: var(--shadow-sm);
-  }
-  .stat .label {
-    font-size: 12px; font-weight: 700; text-transform: uppercase;
-    letter-spacing: 0.04em; color: var(--muted); margin-bottom: 4px;
-  }
-  .stat .val { font-size: 16px; font-weight: 700; color: var(--ink); line-height: 1.3; }
-  .stat .sub { font-size: 13px; color: var(--muted); margin-top: 3px; line-height: 1.4; }
 
   /* ---------- Section headings ---------- */
   section.block { margin: 0 0 64px; }
@@ -233,14 +211,10 @@
   .step-body h3 { margin: 0 0 6px; font-size: 18px; line-height: 1.25; }
   .step-body p { margin: 0; font-size: 14.5px; color: var(--muted); line-height: 1.55; }
 
-  /* ---------- Demo video + X post ---------- */
-  .demo-grid {
-    display: grid;
-    grid-template-columns: minmax(0, 1.45fr) minmax(0, 0.85fr);
-    gap: 24px;
-    align-items: start;
-  }
+  /* ---------- Demo video ---------- */
   .video-card {
+    max-width: 720px;
+    margin: 0 auto;
     background: var(--surface);
     border: 1px solid var(--line);
     border-radius: var(--radius);
@@ -251,53 +225,6 @@
   .video-card video {
     width: 100%; border-radius: 11px; background: #0f1116;
     max-height: 520px;
-  }
-  .video-caption {
-    margin: 12px 4px 0; font-size: 13.5px; color: var(--muted);
-    display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px;
-  }
-
-  .side-stack { display: flex; flex-direction: column; gap: 16px; }
-  .card {
-    background: var(--surface);
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
-    padding: 20px 22px;
-    box-shadow: var(--shadow-sm);
-  }
-  .card h3 { margin: 0 0 8px; font-size: 17px; }
-  .card p { margin: 0 0 12px; font-size: 14.5px; color: var(--muted); }
-  .card p:last-child { margin-bottom: 0; }
-
-  .tweet-card {
-    border-left: 4px solid var(--ink);
-  }
-  .tweet-head {
-    display: flex; align-items: center; justify-content: space-between; gap: 10px;
-    margin-bottom: 10px;
-  }
-  .tweet-author { font-weight: 700; font-size: 14.5px; color: var(--ink); }
-  .tweet-handle { font-size: 13px; color: var(--muted); font-weight: 400; }
-  .tweet-quote {
-    margin: 0 0 12px; font-size: 15px; line-height: 1.55; color: var(--ink);
-  }
-  .tweet-meta {
-    display: flex; align-items: center; justify-content: space-between;
-    font-size: 13px; color: var(--muted); padding-top: 10px;
-    border-top: 1px solid var(--line);
-  }
-
-  .why-card { border-left: 4px solid var(--accent); }
-  .why-list {
-    margin: 10px 0 0; padding: 0; list-style: none;
-    display: flex; flex-direction: column; gap: 8px; font-size: 14px;
-  }
-  .why-list li {
-    padding-left: 18px; position: relative; color: #363c48;
-  }
-  .why-list li::before {
-    content: ""; position: absolute; left: 0; top: 9px;
-    width: 7px; height: 7px; border-radius: 50%; background: var(--accent);
   }
 
   /* ---------- Engineering & Portfolio ecosystem ---------- */
@@ -388,14 +315,11 @@
   /* ---------- Responsive ---------- */
   @media (max-width: 960px) {
     .hero { grid-template-columns: 1fr; gap: 28px; padding-top: 32px; }
-    .strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .steps { grid-template-columns: 1fr; }
-    .demo-grid { grid-template-columns: 1fr; }
     .eco-card { grid-template-columns: 1fr; }
   }
   @media (max-width: 600px) {
     .nav-links a:not(.nav-cta) { display: none; }
-    .strip { grid-template-columns: 1fr; }
     .cta-banner { padding: 22px 20px; }
   }
 </style>
@@ -452,8 +376,6 @@
         <span><strong>Free sample chapters</strong> included</span>
         <span>·</span>
         <span>iPad (iPadOS 16+)</span>
-        <span>·</span>
-        <span>5.0★ on the App Store</span>
       </p>
     </div>
 
@@ -466,33 +388,8 @@
           </button>
         </div>
       </div>
-      <p class="ipad-caption">Chapter 13: Direct Instruction orthography — dots for continuous sounds, triangle for stop sound <b>t</b>, macron on <b>ē</b>, faded silent <b>a</b>.</p>
     </div>
   </section>
-
-  <!-- Quick facts strip -->
-  <div class="strip" aria-label="App highlights">
-    <div class="stat">
-      <div class="label">Pedagogy</div>
-      <div class="val">Direct Instruction</div>
-      <div class="sub">Aligned to <em>100 Easy Lessons</em> — zero untaught patterns, zero picture-guessing.</div>
-    </div>
-    <div class="stat">
-      <div class="label">Touch Audio</div>
-      <div class="val">Sound out &amp; "say it fast"</div>
-      <div class="sub">Slow drag plays each phoneme with smooth crossfades; quick swipe reads the whole word.</div>
-    </div>
-    <div class="stat">
-      <div class="label">Motivation</div>
-      <div class="val">Read first, unlock art</div>
-      <div class="sub">Finishing a screen lights up the star to reveal rich artwork in varied styles kids pick.</div>
-    </div>
-    <div class="stat">
-      <div class="label">Distribution</div>
-      <div class="val">Live on App Store</div>
-      <div class="sub">Native SwiftUI iPad app (v1.0.4), free sample chapters, female &amp; male recorded voices.</div>
-    </div>
-  </div>
 
   <!-- How a child reads a page -->
   <section class="block" id="how-it-works">
@@ -541,7 +438,7 @@
     </div>
   </section>
 
-  <!-- Demo video + X post -->
+  <!-- Demo video -->
   <section class="block" id="demo">
     <div class="sec-head">
       <p class="sec-kicker">In Action</p>
@@ -549,47 +446,13 @@
       <p class="sec-desc">A real screen recording from PhonicSpark on iPad showing finger-tracked sound-out mode, "say it fast" blending, and star artwork reveals.</p>
     </div>
 
-    <div class="demo-grid">
-      <div class="video-card">
-        <div class="ipad-frame">
-          <div class="ipad-screen">
-            <video controls playsinline preload="metadata" poster="assets/shot-3-ram-at-sea.jpg">
-              <source src="assets/PhonicSparkDemo.mp4" type="video/mp4">
-              Your browser does not support HTML5 video.
-            </video>
-          </div>
-        </div>
-        <div class="video-caption">
-          <span>iPad walkthrough — sound-out blending, "say it fast" swipe &amp; art reveals</span>
-          <a href="https://apps.apple.com/us/app/phonicspark/id6745209263" target="_blank" rel="noopener">Try it yourself on iPad →</a>
-        </div>
-      </div>
-
-      <div class="side-stack">
-        <div class="card tweet-card">
-          <div class="tweet-head">
-            <div>
-              <div class="tweet-author">Robert Sperry <span class="tweet-handle">@rws1st</span></div>
-            </div>
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="#5f6674" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
-          </div>
-          <p class="tweet-quote">
-            “Launched! My new iPad app PhonicSpark is live in the App Store.<br><br>
-            If an app could make sounding out words fun, would you try it with your kids? Would love your feedback, even just trying the free part helps me a ton!”
-          </p>
-          <div class="tweet-meta">
-            <span>September 1, 2025</span>
-            <a href="https://x.com/rws1st/status/1962567749584159217" target="_blank" rel="noopener">View post &amp; video on X →</a>
-          </div>
-        </div>
-
-        <div class="card why-card">
-          <h3>Why I built PhonicSpark</h3>
-          <p><em>100 Easy Lessons</em> works remarkably well, but real kids often need extra reps at a chapter before moving on — without memorizing the same page from the book.</p>
-          <ul class="why-list">
-            <li>Every new story uses <strong>only</strong> the grapheme–phoneme rules taught up to that chapter.</li>
-            <li>Built for <strong>parent/guide + child</strong> sessions, not passive screen time.</li>
-          </ul>
+    <div class="video-card">
+      <div class="ipad-frame">
+        <div class="ipad-screen">
+          <video controls playsinline preload="metadata" poster="assets/shot-3-ram-at-sea.jpg">
+            <source src="assets/PhonicSparkDemo.mp4" type="video/mp4">
+            Your browser does not support HTML5 video.
+          </video>
         </div>
       </div>
     </div>
