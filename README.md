@@ -2,7 +2,7 @@
 
 Static portfolio published to `https://rws1st.github.io/`.
 
-- **Reading** (`phonicspark/`, `web-port/`, `explorer/`, `browser/`): PhonicSpark showcase, DawnSpark Web Reader, Phonics Sequence Explorer, and Phonics Word Browser.
+- **Reading** (`phonicspark/`, `web-port/`, `explorer/`, `browser/`): PhonicSpark showcase, PhonicSpark Web Reader, Phonics Sequence Explorer, and Phonics Word Browser.
 - **Mathematics** (`math/`): FloatingAlgebra, Visual Proofs, and IFS ⇄ Julia.
 
 ## Editing & publishing

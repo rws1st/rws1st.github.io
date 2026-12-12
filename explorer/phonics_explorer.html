@@ -171,12 +171,12 @@
         Children learn to read one <b>link</b> at a time: a <b>grapheme</b> (the letters they see) paired with
         a <b>phoneme</b> (the sound those letters make). One grapheme can make several sounds, and one sound can
         be spelled several ways, so a child who knows <i>c</i> only as /k/ can&rsquo;t yet decode <i>grace</i>.
-        Choosing the links a child knows filters the DawnSpark word list down to every word built strictly
+        Choosing the links a child knows filters the PhonicSpark word list down to every word built strictly
         from those links.
       </p>
       <p>
         Default order: the pronunciation guide of <i>Teach Your Child to Read in 100 Easy Lessons</i>
-        (Engelmann, Haddox &amp; Bruner), with the extra links the DawnSpark app uses placed where it first
+        (Engelmann, Haddox &amp; Bruner), with the extra links the PhonicSpark app uses placed where it first
         uses them. Pronunciations are General American. Letters are shown in DI (Direct Instruction)
         orthography, as printed in the book: macrons on long vowels and small silent letters.
         Companion page: <a href="../browser/phonics_word_browser.html">Phonics Word Browser</a>, every word in the list broken into graphemes and phonemes.
@@ -207,7 +207,7 @@
         <div class="tiles" id="seq"></div>
         <div class="legend">
           <span><span class="box"></span>from the book's guide</span>
-          <span><span class="box dash"></span>added by DawnSpark</span>
+          <span><span class="box dash"></span>added by PhonicSpark</span>
         </div>
       </section>
       <section class="panel">
@@ -322,7 +322,7 @@ function tileEl(id, pos) {
   el.className = 'tile' + (x.book ? '' : ' added') + (selected.has(id) ? ' sel' : '') + (id === lastAdded ? ' last' : '');
   el.dataset.id = id;
   if (selected.has(id)) { el.style.background = wash(id); el.style.borderColor = edge(id); }
-  const where = x.book ? `book lesson ${x.lesson}` : (x.ch ? `DawnSpark chapter ${x.ch}` : `used in ${x.n} words`);
+  const where = x.book ? `book lesson ${x.lesson}` : (x.ch ? `PhonicSpark chapter ${x.ch}` : `used in ${x.n} words`);
   el.title = `${x.g} → ${ipa(x.p)} · ${where}`;
   el.innerHTML =
     (pos != null ? `<button class="pos" title="Select links 1–${pos + 1}">${pos + 1}</button>` : '') +
@@ -379,7 +379,7 @@ function wordEl(w) {
   const parts = w.ids.map(id => `${L[id].g}→${ipa(L[id].p)}`);
   let title = parts.join(' · ');
   if (w.irr) title += '\nirregular word: blue parts do not occur in any regular word';
-  if (w.ch) title += `\nDawnSpark chapter ${w.ch}`;
+  if (w.ch) title += `\nPhonicSpark chapter ${w.ch}`;
   if (w.hom) title += `\nhomograph: ${w.hom}`;
   el.title = title;
   el.innerHTML = w.ids.map(id => {
